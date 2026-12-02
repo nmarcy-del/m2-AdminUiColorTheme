@@ -115,6 +115,21 @@ The built AMD asset `view/adminhtml/web/js/studio.js` ships with the module. No 
 
 Retain the updated built bundle and lockfile in the package. Re-run the JavaScript and browser fixtures for changed frontend code.
 
+## Looking ahead — Version 3.0
+
+Version 3.0 could evolve Theme Studio into a more complete Magento administration theme manager. Potential improvements include:
+
+- Saved theme profiles with creation, duplication and switching.
+- Per-administrator appearance preferences.
+- More granular component customization.
+- Administration menu and icon customization.
+- Typography, spacing and compact layouts.
+- Automatic light and dark mode switching.
+- Enhanced accessibility controls.
+- A library of community-created themes.
+
+These ideas are exploratory and subject to change. Feedback, suggestions and contributions are welcome!
+
 ## Support
 
 If this project saves you time, you can support its development with a coffee. Thank you!
