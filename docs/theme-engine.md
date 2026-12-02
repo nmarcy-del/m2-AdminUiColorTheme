@@ -1,8 +1,38 @@
 # V2 theme engine — technical contract
 
-This document records the implementation and its development history. The current behavior is described in the latest sections; earlier lot descriptions are retained as historical context. See the [README](../README.md) for installation, the completed native qualification matrix and its limitations. The full integration and security checklist is guidance for future changes, not a claim that every scenario was exercised.
+## Current architecture (2.0.0)
 
-The L02/L03 candidate connects the engine through the existing Branding block and unified configuration. The legacy theme block is no longer loaded by this module. The L05 cleanup removes the obsolete theme block, template, preset source and per-preset CSS assets; historical configuration data and defaults remain intact. The former expanded patch is superseded and must not be applied.
+The V2 module is a Magento-native administration extension, not a replacement admin application or a storefront theme. The sections below retain the development history where useful; this overview describes the final integration. See [qualification results](qualification.md) for tested behavior and evidence boundaries.
+
+| Component | Responsibility |
+| --- | --- |
+| `composer.json`, `etc/module.xml` | Require `del001/magento2-core:^1.0`, Magento framework/backend/config/store/media-storage, PHP 8.1–8.5, GD and Fileinfo; load after Core and required Magento modules. |
+| `Model/Theme/Catalog.php` | Fixed token paths, palettes, family and accent metadata. |
+| `Model/Theme/Resolver.php` | Resolve default-scope settings, explicit V2 palettes, individual overrides and historical V1 configuration. |
+| `Model/Theme/CssVariables.php`, `Stylesheet.php` | Generate scoped CSS from validated values and fixed selectors/properties. |
+| `Block/Adminhtml/Branding.php`, `Preview.php`, `Model/Theme/PreviewConfig.php` | Expose resolved admin/sign-in branding and preview configuration to the existing layouts and native form. |
+| `Model/Config/Backend/`, `Model/Logo.php`, `Model/LoginTitle.php` | Validate submitted settings and resolve independent branding; use native Magento configuration and media handling. |
+| `theme-studio/src/studio.tsx`, `draft.ts`, `view/adminhtml/web/js/` | Inline React/TypeScript editor, portable drafts, native AMD integration, Classic fallback and local preview behavior. |
+| `Plugin/Adminhtml/HeaderLogo.php`, `StudioMenu.php` | Resolve the header logo and select the native Theme Studio menu entry without replacing Magento's controller or permissions. |
+| `Setup/Patch/Data/PreserveLegacyTheme.php` | Preserve V1 behavior on upgrade while retaining Green as the fresh-install default. |
+
+### Configuration and rendering flow
+
+1. Magento reads default-scope configuration. `Catalog` defines the accepted paths and palette values; `Resolver` chooses an explicit palette or the legacy fallback and overlays validated individual colors.
+2. `CssVariables` and `Stylesheet` generate the authenticated admin and sign-in rules. Native mode without explicit overrides leaves native styling intact. Page Builder content stages and canvases are excluded.
+3. Magento layout blocks and plugins render independent titles, logos and the resolved theme. Core owns the shared menu and tab; Color owns its child and its existing configuration ACL.
+4. Theme Studio mounts inside the existing configuration section, using a Shadow DOM and bundled AMD asset. Changes remain local until the administrator saves via the native form. Classic settings, native validation and multipart upload remain available. No additional persistence endpoint, authentication mechanism or external runtime service is introduced.
+5. After a successful Magento save, the resolved settings are used on the next render. Preview contrast checks concern illustrative samples, not every real Magento component.
+
+### Distribution and development
+
+The compiled `view/adminhtml/web/js/studio.js` and `theme-studio/package-lock.json` are shipped. Build from the module root with `(cd theme-studio && npm ci && npm run build)` when changing Studio source; no Node runtime is required for installation. Keep the generated AMD bundle aligned with its sources. Test the PHP engine, JS/TS drafts and browser fixtures as described in the [README](../README.md).
+
+The normal Magento installation and upgrade process enables Core before/with Color and applies the data patch through `setup:upgrade`. There is no new Color schema or custom write endpoint. Use a pre-upgrade backup to roll back; do not indiscriminately delete historical configuration or media. The separate Core menu permission is for discoverability, not a substitute for Color's native section ACL.
+
+## Engine contract and implementation notes
+
+The final V2 engine uses the Branding block and unified configuration. The obsolete theme block, template, preset source and per-preset CSS assets have been removed; historical configuration data and defaults remain intact.
 
 - `Catalog` owns the fixed token names, global configuration paths and palette data. `native` has no overrides; explicit V2 palettes define every admin and sign-in color. The four historical color palettes preserve V1 roles only when resolved through the legacy configuration.
 - `Resolver` takes a flat snapshot keyed by full config paths. Use only default scope when wiring the Magento adapter. Empty/invalid individual colors inherit the selected palette or leave native CSS intact. Explicit valid V2 presets ignore old V1 theme flags and color paths. Absent/empty/`legacy` preset falls back to V1 custom precedence, then known enabled preset, then native. Legacy custom colors fan out into equivalent V2 roles and use historical CSS defaults if absent or invalid. Legacy DB values remain intact. An invalid explicit preset selects native (not an arbitrary asset). Existing `admin_branding/background` remains an explicit override, even when switching presets; clear it to inherit a new palette.
@@ -16,7 +46,7 @@ Run dependency-free checks:
 php Test/Standalone/theme-engine.php
 ```
 
-The same checks are callable by the Magento PHPUnit suite through `Test/Unit/Model/Theme/ThemeEngineTest.php`. No configuration writes, authentication changes or dependencies are introduced by this lot.
+The same checks are callable by the Magento PHPUnit suite through `Test/Unit/Model/Theme/ThemeEngineTest.php`. The engine itself does not write configuration or modify authentication; native persistence and the migration patch are described below.
 
 ## Context previews (L04)
 
@@ -41,7 +71,7 @@ The AdminTheme section has a dedicated static navigation icon, scoped to this se
 
 ## UI polish and React Studio
 
-Atom Dark (red, green, blue, purple, orange), Nord (red, green, blue, yellow, frost), and Carbon (red, green, blue) add thirteen complete admin palettes. The palette role pairs tested in PHP reach 4.5:1; this does not certify arbitrary overrides or Magento UI. At that stage login settings remained independent; see Studio refinement below for current inheritance behavior. The new muted, heading, alternate-surface, link-hover, active-menu-text and login footer/link-hover tokens keep the previous paths intact. The first React integration is a lazy-loaded full-screen Studio; existing popovers and full login preview remain available and share CSS and the PHP-provided palette contract. A later consolidation can replace their imperative renderer after React browser parity is established. The Vite AMD output is local, not CDN-hosted, and built outside Magento. No new controller or persistence endpoint.
+Atom Dark (red, green, blue, purple, orange), Nord (red, green, blue, yellow, frost), and Carbon (red, green, blue) add thirteen complete admin palettes. The palette role pairs tested in PHP reach 4.5:1; this does not certify arbitrary overrides or Magento UI. At that stage login settings remained independent; see Studio refinement below for current inheritance behavior. The new muted, heading, alternate-surface, link-hover, active-menu-text and login footer/link-hover tokens keep the previous paths intact. The first React integration was a lazy-loaded full-screen Studio. The final release uses the inline Studio described above; Classic popovers and full login preview remain available and share CSS and the PHP-provided palette contract. The Vite AMD output is local, not CDN-hosted, and built outside Magento. No new controller or persistence endpoint.
 
 
 ## Studio refinement
@@ -200,7 +230,7 @@ TEST_STUDIO=1 TEST_INLINE_TIMEOUT=1 python3 Test/Browser/preview-fixture.py
 
 The fixtures are synthetic, not Magento integration or security tests. For
 changes to these features, review real multipart validation, ACL, CSRF, CSP and
-frontend isolation. See the README for the completed qualification scope.
+frontend isolation. See the [qualification report](qualification.md) for the completed qualification scope.
 
 
 ## Shared Del001 Core integration

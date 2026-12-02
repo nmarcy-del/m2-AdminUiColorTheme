@@ -27,7 +27,7 @@
 
 - Retain version 1.0.8 fixes, existing configuration paths and GPL-3.0-only Composer metadata.
 - Require Del001 Core 1.x, Magento MediaStorage, GD and Fileinfo.
-- Isolated native runtime qualification passed on Magento 2.4.6 / PHP 8.1 and 8.2, 2.4.7 / PHP 8.3, 2.4.8 / PHP 8.4, and 2.4.9 / PHP 8.5. See the README for the scope of browser, package and ACL checks.
+- Isolated native runtime qualification passed on Magento 2.4.6 / PHP 8.1 and 8.2, 2.4.7 / PHP 8.3, 2.4.8 / PHP 8.4, and 2.4.9 / PHP 8.5. Authenticated browser recipes also passed on all five profiles. The L10 PHPUnit suite recorded 18 tests and 5,682 assertions per PHP 8.2–8.5 profile; PHP 8.1 was qualified natively via app/code. See [qualification details](docs/qualification.md) for package, migration and security scope.
 - Magento 2.4.5 remains on the 1.x series.
 
 ### Upgrade notes

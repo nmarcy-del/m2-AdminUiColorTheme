@@ -6,17 +6,19 @@ Magento 2 administration theme manager with a unified palette engine, independen
 
 ## Compatibility
 
-Version 2.0.0 targets Magento Open Source 2.4.6–2.4.9 and PHP 8.1–8.5, subject to the Magento release and patch-level requirements. Magento 2.4.5 remains on the 1.x series (use 1.0.8).
+Version 2.0.0 supports the following qualified Magento Open Source and PHP combinations. Magento 2.4.5 remains on the 1.x series (use 1.0.8).
 
-| Magento Open Source | PHP tested | Isolated native runtime | Browser coverage |
-| --- | --- | --- | --- |
-| 2.4.6 | 8.1.34 | Pass (app/code) | Automated smoke/recipe checks |
-| 2.4.6 | 8.2.35 | Pass | Partial manual checks; automated recipe checks |
-| 2.4.7 | 8.3.36 | Pass | Maintainer-accepted browser recipe |
-| 2.4.8 | 8.4.27 | Pass | Maintainer-accepted browser recipe |
-| 2.4.9 | 8.5.12 | Pass | Maintainer-accepted browser recipe |
+| Magento Open Source | PHP tested | Native runtime | Authenticated browser recipe | Installation of local module packages |
+| --- | --- | --- | --- | --- |
+| 2.4.6 | 8.1.34 | Pass | Pass | app/code (see scope below) |
+| 2.4.6 | 8.2.35 | Pass | Pass | Composer path |
+| 2.4.7 | 8.3.36 | Pass | Pass | Composer path |
+| 2.4.8 | 8.4.27 | Pass | Pass | Composer path |
+| 2.4.9 | 8.5.12 | Pass | Pass | Composer path |
 
-The isolated qualifications cover module registration, dependency injection compilation, static content deployment, database status and HTTP checks. Earlier PHP 8.2–8.5 runs used local Composer packages; PHP 8.1 was qualified natively with app/code. Migration and backup-based rollback were exercised on isolated installations (rollback on 2.4.6 / PHP 8.2). The restricted-role contract was reviewed in code and exercised with isolated tests; this is not a complete authenticated restricted-role matrix. The combined stable packages from Packagist are a separate distribution check. The labs used disabled admin 2FA and historical dependencies; this does not certify production security or recommend disabling 2FA. Use maintained, patched installations and follow Adobe's [system requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements) for your exact Magento release and patch level.
+Native qualification covers module registration, database status, dependency injection, static content deployment and HTTP checks. Authenticated browser recipes exercised the native configuration form, Theme Studio, branding and restoration of test settings on all five profiles. The L10 PHPUnit suite recorded 18 tests and 5,682 assertions per tested PHP 8.2–8.5 profile; PHP 8.1 was additionally qualified with standalone checks and a real Magento runtime/browser recipe. Migration and backup-based rollback were exercised on isolated installations. PHP 8.1 uses a separately resolved compatible Magento dependency set; it is not a claim that every existing Magento 2.4.6 lock is compatible with PHP 8.1.
+
+See [detailed qualification results](docs/qualification.md) for exact test scope, migration, security review and package-installation evidence. The restricted-role matrix was reviewed in code and with isolated tests rather than exhaustively tested with real restricted accounts. The combined stable packages from Packagist are a separate distribution check. The labs used disabled admin 2FA and historical dependencies; keep production authentication enabled and dependencies patched. Follow Adobe's [system requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements) for your exact Magento release and patch level.
 
 ## Installation and upgrade
 
@@ -66,7 +68,11 @@ For restricted administrator roles, grant **Stores > Settings > Configuration > 
 
 The module does not require native two-factor authentication to be disabled. Keep the authentication settings appropriate for your installation. Page Builder content stages and canvases are excluded from admin styling; this module is not a storefront theme.
 
-## Tests
+## Technical documentation and tests
+
+- [Architecture, rendering and theme engine](docs/theme-engine.md)
+- [Compatibility, migration and qualification evidence](docs/qualification.md)
+- [Release history](CHANGELOG.md)
 
 From the module directory, with a Magento installation and its Composer development dependencies available:
 
@@ -97,7 +103,7 @@ TEST_STUDIO=1 TEST_INLINE_TIMEOUT=1 python3 Test/Browser/preview-fixture.py
 python3 Test/Browser/admin-style-fixture.py
 ```
 
-These fixtures test synthetic markup and do not certify real Magento rendering. Use the compatibility results above and the [theme engine contract](docs/theme-engine.md) for scope. For future changes, review palette inheritance, V1 migration, branding, native save, classic fallback, ACL, CSP, minified assets and actual Magento component states.
+These fixtures test synthetic markup and do not certify real Magento rendering. Use the [qualification report](docs/qualification.md) for recorded test results and the [theme engine contract](docs/theme-engine.md) for implementation details. For future changes, review palette inheritance, V1 migration, branding, native save, classic fallback, ACL, CSP, minified assets and actual Magento component states.
 
 ### Building Theme Studio (contributors only)
 
