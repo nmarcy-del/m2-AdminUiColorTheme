@@ -1,0 +1,32 @@
+<?php
+
+use Del001\AdminUiColorSwap\Block\Adminhtml\Branding;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Helper\SecureHtmlRenderer;
+
+/** @var Branding $block */
+/** @var Escaper $escaper */
+/** @var SecureHtmlRenderer $secureRenderer */
+
+$styles = $block->getBrandingStyles();
+$title = $block->getLoginTitle();
+// Scope dimensions to module branding (uploaded or bundled), not native Magento assets.
+$styles .= 'body:not(.page-layout-admin-login) .menu-wrapper .logo-img:is('
+    . '[src*="/del001/admin_branding/logo-"],[src*="/Del001_AdminUiColorSwap/images/default/admin-logo.png"])'
+    . '{width:auto!important;height:auto!important;max-width:32px;max-height:32px;object-fit:contain;}'
+    . 'body.page-layout-admin-login .login-header .logo:has(.logo-img:is('
+    . '[src*="/del001/admin_branding/logo-"],[src*="/Del001_AdminUiColorSwap/images/default/login-logo.png"]))'
+    . '{display:block!important;width:100%;text-align:center;}'
+    . 'body.page-layout-admin-login .login-header .logo-img:is('
+    . '[src*="/del001/admin_branding/logo-"],[src*="/Del001_AdminUiColorSwap/images/default/login-logo.png"])'
+    . '{display:block!important;margin:0 auto!important;width:240px!important;height:120px!important;max-width:100%;max-height:120px;object-fit:contain;}';
+?>
+<?php if ($styles !== ''): ?>
+    <?= /* @noEscape */ $secureRenderer->renderTag('style', [], $styles, false) ?>
+<?php endif; ?>
+<?php if ($title !== ''): ?>
+    <?php $component = ['Del001_AdminUiColorSwap/js/login-title' => ['title' => $title]]; ?>
+    <h1 class="del001-login-title" hidden data-mage-init="<?= $escaper->escapeHtmlAttr(json_encode($component, JSON_THROW_ON_ERROR)) ?>">
+        <?= $escaper->escapeHtml($title) ?>
+    </h1>
+<?php endif; ?>

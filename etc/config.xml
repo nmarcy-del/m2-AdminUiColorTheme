@@ -12,6 +12,12 @@
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
     <default>
         <ui_theme>
+            <theme>
+                <preset>green</preset>
+            </theme>
+            <login_branding>
+                <title_alignment>center</title_alignment>
+            </login_branding>
             <preset_theme>
                 <use_preset_theme>0</use_preset_theme>
             </preset_theme>

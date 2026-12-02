@@ -28,4 +28,12 @@ class Data
     public const XML_PATH_CUSTOM_THEME_MAIN_FONT_COLOR = 'ui_theme/custom_theme/main_font_color';
     /** @var string custom theme secondary font color */
     public const XML_PATH_CUSTOM_THEME_SECONDARY_FONT_COLOR = 'ui_theme/custom_theme/secondary_font_color';
+
+    public const XML_PATH_ADMIN_BACKGROUND = 'ui_theme/admin_branding/background';
+    public const XML_PATH_ADMIN_LOGO = 'ui_theme/admin_branding/logo';
+    public const XML_PATH_LOGIN_TITLE = 'ui_theme/login_branding/title';
+    public const XML_PATH_LOGIN_BACKGROUND = 'ui_theme/login_branding/background';
+    public const XML_PATH_LOGIN_TEXT = 'ui_theme/login_branding/text_color';
+    public const XML_PATH_LOGIN_ACCENT = 'ui_theme/login_branding/accent_color';
+    public const XML_PATH_LOGIN_LOGO = 'ui_theme/login_branding/logo';
 }

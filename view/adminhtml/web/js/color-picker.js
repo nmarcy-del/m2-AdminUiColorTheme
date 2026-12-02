@@ -5,6 +5,16 @@ define([
 ], function ($, $t) {
     'use strict';
 
+    function readableInk(hex) {
+        var digits = hex.slice(1), values;
+        if (digits.length === 3) { digits = digits.replace(/./g, '$&$&'); }
+        values = digits.match(/../g).map(function (channel) {
+            var value = parseInt(channel, 16) / 255;
+            return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+        });
+        return (0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2]) > 0.179 ? '#000000' : '#ffffff';
+    }
+
     return function (config, element) {
         var input = $(element).find('input[type="text"]').first(),
             pattern = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i,
@@ -40,6 +50,7 @@ define([
 
             error.toggle(color !== '' && !valid);
             input.css('backgroundColor', valid ? color : '');
+            input.css('color', valid ? readableInk(color) : '');
 
             if (valid) {
                 input.ColorPickerSetColor(color);
