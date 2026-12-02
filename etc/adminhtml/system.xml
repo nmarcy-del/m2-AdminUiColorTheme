@@ -11,71 +11,347 @@
 -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
     <system>
-        <tab id="del001" translate="label" sortOrder="0">
-            <label>Del001</label>
-        </tab>
-        <section id="ui_theme" translate="label" type="text" sortOrder="0" showInDefault="1" showInWebsite="0" showInStore="0">
+        <section id="ui_theme" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
             <label>AdminTheme</label>
+            <class>del001-theme-section</class>
             <tab>del001</tab>
             <resource>Del001_AdminUiColorSwap::ui_theme</resource>
-            <group id="preset_theme" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
-                <label>Preset theme</label>
-                <field id="use_preset_theme" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
-                    <label>Use preset theme</label>
-                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                </field>
-                <field id="theme_selection" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
-                    <label>Theme selection</label>
-                    <depends>
-                        <field id="use_preset_theme">1</field>
-                    </depends>
-                    <source_model>Del001\AdminUiColorSwap\Model\Config\Source\Theme</source_model>
+            <group id="theme" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Theme palette</label>
+                <field id="preset" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Base palette</label>
+                    <comment>Choose a palette. Individual colors override the palette. Clear overrides to inherit.</comment>
+                    <source_model>Del001\AdminUiColorSwap\Model\Config\Source\Preset</source_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Preset</backend_model>
                 </field>
             </group>
-            <group id="custom_theme" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
-                <label>Custom theme</label>
-                <field id="use_custom_theme" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
-                    <label>Use custom theme</label>
-                    <comment>Takes priority over the preset theme.</comment>
-                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                </field>
-                <field id="main_color" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
-                    <label>Main color</label>
-                    <depends>
-                        <field id="use_custom_theme">1</field>
-                    </depends>
+            <group id="admin_branding" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>General appearance - branding</label>
+                <comment>Page background and admin logo. Use Preview to inspect unsaved changes.</comment>
+                <field id="background" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Main background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
                     <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
                     <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
                 </field>
-                <field id="secondary_color" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
-                    <label>Secondary color</label>
-                    <depends>
-                        <field id="use_custom_theme">1</field>
-                    </depends>
+                <field id="logo" translate="label comment" type="image" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Logo</label>
+                    <comment>Applies to the signed-in admin header. Displayed at up to 32 × 32 pixels, preserving aspect ratio. Upload PNG or JPEG up to 4 MiB and 2048 × 2048 pixels.</comment>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Logo</backend_model>
+                    <upload_dir config="system/filesystem/media" scope_info="0">del001/admin_branding</upload_dir>
+                    <base_url type="media" scope_info="0">del001/admin_branding</base_url>
+                </field>
+            </group>
+            <group id="appearance" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>General appearance - surfaces</label>
+                <comment>Surface and content colors. Empty color fields inherit the selected palette or native Magento styling.</comment>
+                <field id="surface_background" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Surface background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
                     <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
                     <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
                 </field>
-                <field id="tertiary_color" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
-                    <label>Tertiary color</label>
-                    <depends>
-                        <field id="use_custom_theme">1</field>
-                    </depends>
+                <field id="text_color" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Content text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
                     <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
                     <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
                 </field>
-                <field id="main_font_color" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
-                    <label>Main font color</label>
-                    <depends>
-                        <field id="use_custom_theme">1</field>
-                    </depends>
+                <field id="border_color" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Border color</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
                     <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
                     <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
                 </field>
-                <field id="secondary_font_color" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
-                    <label>Secondary font color</label>
-                    <depends>
-                        <field id="use_custom_theme">1</field>
-                    </depends>
+                <field id="link_color" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Link color</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="accent_color" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Accent color</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="muted_text" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Muted text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="heading_text" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Heading text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="surface_alternate_background" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Alternate surface background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="link_hover_color" translate="label comment" type="text" sortOrder="90" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Link hover color</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+            </group>
+            <group id="navigation" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Navigation</label>
+                <field id="background" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Menu background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="active_background" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Active and submenu background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="text_color" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Menu text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="active_text" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Active menu text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+            </group>
+            <group id="controls" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Buttons and forms</label>
+                <field id="input_background" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Input background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="input_text" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Input text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="input_border" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Input border</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="button_background" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Primary button background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="button_hover_background" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Primary button hover and focus</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="button_text" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Primary button text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="secondary_button_background" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Secondary button background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="secondary_button_text" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Secondary button text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+            </group>
+            <group id="grids" translate="label" type="text" sortOrder="60" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Data grids</label>
+                <field id="header_background" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Header background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="header_text" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Header text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="row_background" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Row background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="alternate_background" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Alternate row background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="hover_background" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Hover background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="selected_background" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Selected row background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="text_color" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Row text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="border_color" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Border color</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="filter_background" translate="label comment" type="text" sortOrder="90" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Filters background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+            </group>
+            <group id="dialogs" translate="label" type="text" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Dialogs and modals</label>
+                <field id="background" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Dialog background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="text_color" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Dialog text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="overlay_color" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Overlay color</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+            </group>
+            <group id="login_branding" translate="label" type="text" sortOrder="80" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Sign-in page</label>
+                <comment>Colors inherit the selected palette unless explicitly overridden. Hover or focus Preview, click to pin, or open Full preview without signing out.</comment>
+                <field id="title" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Sign-in title</label>
+                    <comment>Shown in the sign-in form and browser tab. Leave blank to use the default.</comment>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\LoginTitle</backend_model>
+                </field>
+                <field id="title_alignment" translate="label comment" type="select" sortOrder="15" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Sign-in title alignment</label>
+                    <comment>Align the sign-in title without changing the logo.</comment>
+                    <source_model>Del001\AdminUiColorSwap\Model\Config\Source\TitleAlignment</source_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\TitleAlignment</backend_model>
+                </field>
+                <field id="background" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Main background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="panel_background" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Login panel background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="text_color" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Heading and label color</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="border_color" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Panel border</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="input_background" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Input background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="input_text" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Input text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="input_border" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Input border</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="accent_color" translate="label comment" type="text" sortOrder="90" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Button background</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="button_hover_background" translate="label comment" type="text" sortOrder="100" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Button hover and focus</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="button_text" translate="label comment" type="text" sortOrder="110" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Button text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="link_color" translate="label comment" type="text" sortOrder="120" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Link color</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="logo" translate="label comment" type="image" sortOrder="150" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Logo</label>
+                    <comment>Applies to the Magento sign-in layout. Displayed at up to 240 × 120 pixels, centered, preserving aspect ratio. Upload PNG or JPEG up to 4 MiB and 2048 × 2048 pixels.</comment>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Logo</backend_model>
+                    <upload_dir config="system/filesystem/media" scope_info="0">del001/admin_branding</upload_dir>
+                    <base_url type="media" scope_info="0">del001/admin_branding</base_url>
+                </field>
+                <field id="footer_text" translate="label comment" type="text" sortOrder="130" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Footer text</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
+                    <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
+                </field>
+                <field id="link_hover_color" translate="label comment" type="text" sortOrder="140" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Link hover color</label>
+                    <comment>Leave blank to inherit the palette or native styling.</comment>
                     <frontend_model>Del001\AdminUiColorSwap\Block\Adminhtml\System\Config\Form\Field\ColorPicker</frontend_model>
                     <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
                 </field>

@@ -1,0 +1,7 @@
+<?php
+/** @var \Del001\AdminUiColorSwap\Block\Adminhtml\Branding $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<?php if ($block->hasActiveTheme()): ?>
+    <br/><span class="del001-footer-credit"><?= $escaper->escapeHtml(__('Themed with ♥ by Del001')) ?></span>
+<?php endif; ?>

@@ -1,5 +1,39 @@
 # Changelog
 
+## [2.0.0]
+
+### Added
+
+- Unified theme engine with native styling, light and dark palette families and multiple accents, plus a compatibility resolver for saved V1 settings.
+- Inline React/TypeScript Theme Studio with palette galleries, searchable settings, live and full previews, contrast warnings, undo/redo and portable JSON import/export.
+- Shared Del001 Core menu and configuration tab (`del001/magento2-core:^1.0`); retain independent configuration ACL and native Magento save.
+- Classic settings fallback and explicit Classic mode for the native configuration form.
+- Expanded administration component coverage, including grids, dialogs, dashboard widgets and Page Builder chrome while excluding content stages and canvases.
+- Individual admin and independent sign-in color controls, covering navigation, surfaces, forms, grids and dialogs.
+- Independent sign-in title and alignment, admin and sign-in logos with display size caps and bundled branding fallbacks for explicit V2 palettes.
+- Contextual previews of unsaved settings, including an inert full-screen sign-in preview.
+- Configuration navigation icon and updated field guidance.
+- Retire the previous theme renderer and per-preset CSS files; preserve historical configuration data.
+- Validated PNG/JPEG uploads with generated filenames, raster decoding and re-encoding to remove original metadata and trailing bytes, a 4 MiB input and output limit and a 2048 × 2048 dimension limit.
+- Unit and standalone tests for branding, title, logo security, menu and migration contracts; JavaScript and synthetic browser regression fixtures.
+
+### Fixed
+
+- Keep Theme Studio palette families and Unicode title validation working when Magento Prototype.js overrides native `Array.from`, without changing global JavaScript functions.
+- Preserve V1 theme selection and defaults during standard Magento upgrades with an idempotent data patch; keep fresh installs Green and never overwrite existing V2 choices.
+- Use bounded PNG/JPEG data URLs for local logo previews without widening Magento CSP; distinguish unavailable previews from known invalid selections.
+
+### Compatibility
+
+- Retain version 1.0.8 fixes, existing configuration paths and GPL-3.0-only Composer metadata.
+- Require Del001 Core 1.x, Magento MediaStorage, GD and Fileinfo.
+- Isolated native runtime qualification passed on Magento 2.4.6 / PHP 8.1 and 8.2, 2.4.7 / PHP 8.3, 2.4.8 / PHP 8.4, and 2.4.9 / PHP 8.5. See the README for the scope of browser, package and ACL checks.
+- Magento 2.4.5 remains on the 1.x series.
+
+### Upgrade notes
+
+Use `composer require del001/admin-ui-color-swap:^2.0` once the stable packages are available. Core is resolved automatically; enable both modules and follow the standard Magento upgrade/deployment process in the README. Back up the database and media before upgrading. Existing V1 configuration is preserved by the migration; fresh installations default to Green. Review the separate Del001 menu permission for restricted roles.
+
 ## [1.0.8] - 2026-11-24
 
 ### Fixed

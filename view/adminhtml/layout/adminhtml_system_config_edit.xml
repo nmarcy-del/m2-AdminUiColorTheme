@@ -3,5 +3,13 @@
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <head>
         <css src="jquery/colorpicker/css/colorpicker.css"/>
+        <css src="Del001_AdminUiColorSwap::css/configuration.css"/>
+        <script src="Del001_AdminUiColorSwap::js/studio-boot.js"/>
     </head>
+    <body>
+        <referenceContainer name="content">
+            <block class="Del001\AdminUiColorSwap\Block\Adminhtml\Preview" name="del001.theme.preview" before="-"
+                   template="Del001_AdminUiColorSwap::preview.phtml"/>
+        </referenceContainer>
+    </body>
 </page>

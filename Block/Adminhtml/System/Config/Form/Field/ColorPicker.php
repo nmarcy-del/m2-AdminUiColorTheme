@@ -17,7 +17,7 @@ class ColorPicker extends Field
 {
     protected function _getElementHtml(AbstractElement $element)
     {
-        return '<div data-mage-init=\'{"Del001_AdminUiColorSwap/js/color-picker":{}}\'>'
+        return '<div class="del001-color-picker" data-mage-init=\'{"Del001_AdminUiColorSwap/js/color-picker":{}}\'>'
             . $element->getElementHtml()
             . '</div>';
     }
