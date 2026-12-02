@@ -1,0 +1,21 @@
+<?php
+/** @var \Del001\AdminUiColorSwap\Block\Adminhtml\Preview $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<?php if ($block->canRender()): ?>
+    <?php if ($block->isInlineStudio()): ?>
+        <div id="del001-studio-boot" data-phase="loading" hidden role="status" aria-live="polite">
+            <div class="del001-studio-boot-emblem" aria-hidden="true">
+                <img alt="" width="48" height="48" src="<?= $escaper->escapeUrl($block->getViewFileUrl(
+                    \Del001\AdminUiColorSwap\Model\Logo::DEFAULT_ADMIN
+                )) ?>"/>
+            </div>
+            <span class="del001-studio-boot-loading"><?= $escaper->escapeHtml(__('Loading Theme Studio…')) ?></span>
+            <span class="del001-studio-boot-saving"><?= $escaper->escapeHtml(__('Saving configuration…')) ?></span>
+        </div>
+    <?php endif; ?>
+    <div hidden data-mage-init="<?= $escaper->escapeHtmlAttr(json_encode(
+        ['Del001_AdminUiColorSwap/js/preview' => $block->getPreviewConfig()],
+        JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE
+    )) ?>"></div>
+<?php endif; ?>

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Backend\Block\Page\Header">
+        <plugin name="del001_admin_ui_color_swap_header_logo"
+                type="Del001\AdminUiColorSwap\Plugin\Adminhtml\HeaderLogo"/>
+    </type>
+    <type name="Magento\Config\Controller\Adminhtml\System\Config\Edit">
+        <plugin name="del001_admin_ui_color_swap_active_studio_menu"
+                type="Del001\AdminUiColorSwap\Plugin\Adminhtml\StudioMenu"/>
+    </type>
+</config>

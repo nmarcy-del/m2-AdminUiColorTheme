@@ -1,0 +1,66 @@
+/* Scoped to this module's configuration entry; never style the shared Del001 tab. */
+.config-nav .admin__page-nav-item.del001-theme-section > a::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-inline-end: 8px;
+    vertical-align: middle;
+    background: url('../images/theme-icon.svg') center / contain no-repeat;
+}
+
+#config-edit-form .del001-preview-trigger {
+    margin-inline-start: 12px;
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    vertical-align: middle;
+}
+
+#config-edit-form .del001-preview-trigger:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+/* Empty and invalid hex fields must remain readable regardless of active palette. */
+#config-edit-form .del001-color-picker input[type="text"] { background-color: #fff; color: #202124; }
+#config-edit-form .del001-studio-trigger { margin-inline-start: 8px; padding: 4px 10px; font-size: 12px; }
+#config-edit-form .del001-studio-status { margin-inline-start: 8px; }
+
+/* Only activated after a successful React commit; the original form remains in the DOM. */
+#config-edit-form.del001-studio-native-hidden, #save.del001-studio-native-hidden,
+#del001-studio-inline[hidden], .del001-studio-return[hidden] { display: none !important; }
+.del001-studio-return { margin-bottom: 12px; }
+
+.del001-studio-notice { margin: 0 0 12px; padding: 10px; background: #fff4ce; color: #4b3500; border: 1px solid #d3a83d; }
+.del001-studio-notice[hidden] { display: none !important; }
+
+/* An early script enables this only if JavaScript is available. No marker in other sections or Classic. */
+#del001-studio-boot { display: none !important; }
+html.del001-studio-boot-enabled #del001-studio-boot:is([data-phase="loading"],[data-phase="saving"]) {
+    display: flex !important; box-sizing: border-box; width: 100%;
+    min-height: clamp(260px, 48vh, 520px); padding: 24px;
+    align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+    background: var(--del001-page-background, #f5f5f5); color: var(--del001-content-text, #303030);
+    font: 500 15px/1.5 "IBM Plex Sans", system-ui, sans-serif;
+}
+html.del001-studio-boot-enabled:has(#del001-studio-boot:is([data-phase="loading"],[data-phase="saving"])) :is(#config-edit-form,#del001-studio-inline,.del001-studio-return) {
+    display: none !important;
+}
+html.del001-studio-boot-enabled:has(#del001-studio-boot:is([data-phase="loading"],[data-phase="saving"])) #save {
+    visibility: hidden !important;
+}
+html.del001-studio-boot-enabled #del001-studio-boot[data-ink="light"] { color: #fff; }
+html.del001-studio-boot-enabled #del001-studio-boot[data-ink="dark"] { color: #000; }
+.del001-studio-boot-emblem { position: relative; display: grid; place-items: center; width: 88px; height: 88px; }
+.del001-studio-boot-emblem img { display: block; width: 48px; height: 48px; object-fit: contain; }
+.del001-studio-boot-emblem::before { content: ''; position: absolute; inset: 0; border: 2px solid currentColor; opacity: .14; border-radius: 50%; }
+.del001-studio-boot-emblem::after { content: ''; position: absolute; inset: 0; border: 2px solid transparent; border-top-color: var(--del001-accent, #eb5202); border-inline-end-color: var(--del001-accent, #eb5202); border-radius: 50%; animation: del001-studio-spin .85s linear infinite; }
+#del001-studio-boot[data-phase="loading"] .del001-studio-boot-saving,
+#del001-studio-boot[data-phase="saving"] .del001-studio-boot-loading { display: none; }
+@keyframes del001-studio-spin { to { transform: rotate(360deg); } }
+@keyframes del001-studio-enter { from { opacity: 0; } to { opacity: 1; } }
+#del001-studio-inline:not([hidden]) { animation: del001-studio-enter 240ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+    .del001-studio-boot-emblem::after, #del001-studio-inline:not([hidden]) { animation: none; }
+}

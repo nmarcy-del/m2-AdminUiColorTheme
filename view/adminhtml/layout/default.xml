@@ -2,7 +2,12 @@
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
         <referenceContainer name="after.body.start">
-            <block class="Del001\AdminUiColorSwap\Block\Adminhtml\Theme" name="uitheme_theme" template="Del001_AdminUiColorSwap::theme.phtml" />
+            <block class="Del001\AdminUiColorSwap\Block\Adminhtml\Branding" name="uitheme_branding"
+                   template="Del001_AdminUiColorSwap::branding.phtml"/>
+        </referenceContainer>
+        <referenceContainer name="legal.copyright">
+            <block class="Del001\AdminUiColorSwap\Block\Adminhtml\Branding" name="del001.theme.credit"
+                   template="Del001_AdminUiColorSwap::footer.phtml" after="copyright"/>
         </referenceContainer>
     </body>
 </page>

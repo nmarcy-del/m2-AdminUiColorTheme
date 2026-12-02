@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Del001_AdminUiColorSwap::studio" title="Theme Studio" module="Del001_AdminUiColorSwap"
+             sortOrder="10" parent="Del001_Core::del001" action="adminhtml/system_config/edit/section/ui_theme"
+             resource="Del001_AdminUiColorSwap::ui_theme"/>
+    </menu>
+</config>
