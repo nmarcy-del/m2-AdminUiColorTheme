@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { draftOf, serialize, parseDraft, changed, validTitle, validColor } from '../../theme-studio/src/draft.ts';
 const source = {preset:'dark', title:'Existing title', presetWritable:true, titleWritable:true, titleAlignment:'', alignmentWritable:true,
+    adminLogoSize:{width:{path:'width',value:'64',writable:true,max:88},height:{path:'height',value:'32',writable:true,max:41}},
     presets:[{value:'dark'},{value:'nord-blue'}], fields:[{token:'page-background',value:'#123456',writable:true},
         {token:'login-text',value:'',writable:true}]};
 const make = () => ({version:1,preset:'nord-blue',title:'<b>Literal</b>',colors:{'page-background':'','login-text':'#fff'}});
@@ -32,6 +33,20 @@ test('version 2 carries alignment; version 1 leaves it unchanged and read-only i
     assert.equal(parseDraft(JSON.stringify(v2),source).titleAlignment,'center');
     assert.equal(parseDraft(JSON.stringify(make()),{...source,titleAlignment:'right'}).titleAlignment,'right');
     assert.throws(()=>parseDraft(JSON.stringify(v2),{...source,alignmentWritable:false}));
+});
+test('admin logo dimensions are portable, bounded and respect read-only fields',()=>{
+    const v3={...make(),version:3,titleAlignment:'left',adminLogoSize:{width:'88',height:'41'}};
+    assert.deepEqual(parseDraft(JSON.stringify(v3),source).adminLogoSize,v3.adminLogoSize);
+    for (const size of ['', '0', '89', '088', '1e1', '2.0', ' 8', '8\n', 8, null]) {
+        assert.throws(()=>parseDraft(JSON.stringify({...v3,adminLogoSize:{width:size,height:'41'}}),source));
+    }
+    assert.throws(()=>parseDraft(JSON.stringify({...v3,adminLogoSize:{width:'88',height:'42'}}),source));
+    assert.throws(()=>parseDraft(JSON.stringify({...v3,adminLogoSize:{width:'88',height:'41',src:'x'}}),source));
+    assert.throws(()=>parseDraft(JSON.stringify(v3),{...source,adminLogoSize:{...source.adminLogoSize,
+        width:{...source.adminLogoSize.width,writable:false}}}));
+    for (const legacy of [make(),{...make(),version:2,titleAlignment:'left'}]) {
+        assert.deepEqual(parseDraft(JSON.stringify(legacy),source).adminLogoSize,{width:'64',height:'32'});
+    }
 });
 test('input validation accepts only allowed colors and bounded titles',()=>{
     assert.ok(validColor('')); assert.ok(validColor('#aAb')); assert.ok(validColor('#123456')); assert.ok(!validColor('red'));

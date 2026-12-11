@@ -36,10 +36,22 @@
                 </field>
                 <field id="logo" translate="label comment" type="image" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
                     <label>Logo</label>
-                    <comment>Applies to the signed-in admin header. Displayed at up to 32 × 32 pixels, preserving aspect ratio. Upload PNG or JPEG up to 4 MiB and 2048 × 2048 pixels.</comment>
+                    <comment>Applies to the signed-in admin menu and preserves aspect ratio. Upload PNG or JPEG up to 4 MiB and 2048 × 2048 pixels.</comment>
                     <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Logo</backend_model>
                     <upload_dir config="system/filesystem/media" scope_info="0">del001/admin_branding</upload_dir>
                     <base_url type="media" scope_info="0">del001/admin_branding</base_url>
+                </field>
+                <field id="logo_max_width" translate="label comment" type="text" sortOrder="21" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Maximum width (px)</label>
+                    <comment>Enter a whole number from 1 to 88. Default: 32.</comment>
+                    <validate>required-entry validate-digits</validate>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\AdminLogoSize</backend_model>
+                </field>
+                <field id="logo_max_height" translate="label comment" type="text" sortOrder="22" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Maximum height (px)</label>
+                    <comment>Enter a whole number from 1 to 41. Default: 32.</comment>
+                    <validate>required-entry validate-digits</validate>
+                    <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\AdminLogoSize</backend_model>
                 </field>
             </group>
             <group id="appearance" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
