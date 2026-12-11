@@ -4,28 +4,38 @@
 
 Magento 2 administration theme manager with a unified palette engine, independent sign-in branding, and contextual previews of unsaved configuration.
 
+## Features
+
+- Light and dark theme families, accent palettes and individual color overrides for the Magento administration interface.
+- Theme Studio with live and full-screen previews, searchable settings, undo/redo and portable JSON import/export.
+- Independent administration and sign-in branding, including custom logos, configurable sidebar logo dimensions and sign-in title alignment.
+- Themed navigation, forms, grids, dialogs and sales components, with a native Magento mode and a Classic settings fallback.
+- Native Magento configuration saving and preservation of existing V1 settings during upgrade.
+
 ## Compatibility
 
-Version 2.0.0 supports the following qualified Magento Open Source and PHP combinations. Magento 2.4.5 remains on the 1.x series (use 1.0.8).
+Version 2.0.1 has passed native qualification on the following Magento Open Source and PHP combinations. Magento 2.4.5 remains on the 1.x series (use 1.0.8).
 
-| Magento Open Source | PHP tested | Native runtime | Authenticated browser recipe | Installation of local module packages |
-| --- | --- | --- | --- | --- |
-| 2.4.6 | 8.1.34 | Pass | Pass | app/code (see scope below) |
-| 2.4.6 | 8.2.35 | Pass | Pass | Composer path |
-| 2.4.7 | 8.3.36 | Pass | Pass | Composer path |
-| 2.4.8 | 8.4.27 | Pass | Pass | Composer path |
-| 2.4.9 | 8.5.12 | Pass | Pass | Composer path |
+| Magento Open Source | PHP series tested | Native qualification (2.0.1) |
+| --- | --- | --- |
+| 2.4.6 | 8.1 | Pass (11/11 recipes) |
+| 2.4.6 | 8.2 | Pass (11/11 recipes) |
+| 2.4.7 | 8.3 | Pass (11/11 recipes) |
+| 2.4.8 | 8.4 | Pass (11/11 recipes) |
+| 2.4.9 | 8.5 | Pass (11/11 recipes) |
 
-Native qualification covers module registration, database status, dependency injection, static content deployment and HTTP checks. Authenticated browser recipes exercised the native configuration form, Theme Studio, branding and restoration of test settings on all five profiles. The L10 PHPUnit suite recorded 18 tests and 5,682 assertions per tested PHP 8.2–8.5 profile; PHP 8.1 was additionally qualified with standalone checks and a real Magento runtime/browser recipe. Migration and backup-based rollback were exercised on isolated installations. PHP 8.1 uses a separately resolved compatible Magento dependency set; it is not a claim that every existing Magento 2.4.6 lock is compatible with PHP 8.1.
+The frozen 2.0.1 functional candidate passed 55 native recipe executions across the five profiles. The maintainer also completed visual acceptance on Magento 2.4.9, including the corrected administration components and configurable sidebar logo dimensions.
 
-See [detailed qualification results](docs/qualification.md) for exact test scope, migration, security review and package-installation evidence. The restricted-role matrix was reviewed in code and with isolated tests rather than exhaustively tested with real restricted accounts. The combined stable packages from Packagist are a separate distribution check. The labs used disabled admin 2FA and historical dependencies; keep production authentication enabled and dependencies patched. Follow Adobe's [system requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements) for your exact Magento release and patch level.
+See [detailed qualification results](docs/qualification.md) for the 2.0.1 evidence and the historical 2.0.0 runtime, authenticated browser, PHPUnit, migration, rollback, security and package-installation results. Native qualification is distinct from Composer distribution qualification; the matrix above does not claim fresh stable-package installation tests for the final 2.0.1 candidate. PHP 8.1 uses a separately resolved compatible Magento dependency set; not every existing Magento 2.4.6 lock is compatible with PHP 8.1.
+
+The restricted-role matrix was reviewed in code and with isolated tests rather than exhaustively tested with real restricted accounts. The combined stable packages from Packagist are a separate distribution check. The labs used disabled admin 2FA and historical dependencies; keep production authentication enabled and dependencies patched. Follow Adobe's [system requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements) for your exact Magento release and patch level. The matrix lists tested combinations, not every Magento patch or third-party extension combination.
 
 ## Installation and upgrade
 
-To install or upgrade to the stable 2.0.0 release, once available in your configured Composer repositories, run from the Magento root:
+To install or upgrade to the stable 2.0.1 release, once available in your configured Composer repositories, run from the Magento root:
 
 ```sh
-composer require del001/admin-ui-color-swap:^2.0
+composer require del001/admin-ui-color-swap:^2.0.1
 bin/magento module:enable Del001_Core Del001_AdminUiColorSwap
 bin/magento setup:upgrade
 ```
@@ -38,7 +48,7 @@ bin/magento setup:static-content:deploy --area adminhtml en_US
 bin/magento cache:clean
 ```
 
-Version 2.0.0 requires the independent [Del001 Core](https://github.com/nmarcy-del/m2-modules-core) package (`del001/magento2-core:^1.0`). Composer resolves and installs Core automatically when a compatible version is available in the configured repositories; no separate `composer require` is needed. The enable command above enables both modules in dependency order. GD and Fileinfo must be enabled in PHP. For development candidates, use explicitly configured local path or pinned VCS repositories rather than relaxing production stability constraints. For Magento 2.4.5, stay on Color Swap 1.0.8 (`composer require del001/admin-ui-color-swap:1.0.8`). For local development, both `Del001_Core` and `Del001_AdminUiColorSwap` can also be placed in their respective `app/code/Del001` directories. Do not keep both an `app/code` copy and a Composer-installed copy: Magento must register the module only once. When migrating an existing manual installation, back up and remove its `app/code` copy before installing through Composer.
+Version 2.0.1 requires the independent [Del001 Core](https://github.com/nmarcy-del/m2-modules-core) package (`del001/magento2-core:^1.0`). Composer resolves and installs Core automatically when a compatible version is available in the configured repositories; no separate `composer require` is needed. The enable command above enables both modules in dependency order. GD and Fileinfo must be enabled in PHP. For development candidates, use explicitly configured local path or pinned VCS repositories rather than relaxing production stability constraints. For Magento 2.4.5, stay on Color Swap 1.0.8 (`composer require del001/admin-ui-color-swap:1.0.8`). For local development, both `Del001_Core` and `Del001_AdminUiColorSwap` can also be placed in their respective `app/code/Del001` directories. Do not keep both an `app/code` copy and a Composer-installed copy: Magento must register the module only once. When migrating an existing manual installation, back up and remove its `app/code` copy before installing through Composer.
 
 ## Configuration
 
@@ -54,7 +64,7 @@ Save configuration uses Magento's own Save Config button and reveals the native 
 
 Choose Light themes or Dark themes, a theme family, then an accent. Ten additional families include Moonlight, Moonlight II, Amethyst, Forest Night, Obsidian, Atom Light, Nord Snow, Porcelain, Sandstone and Mint (three accents each). Core Dark also offers red, green and blue. Every individual color can override the selected palette. Enter a hexadecimal color such as `#fff` or `#ffffff`; clear a field to inherit its palette or Magento default. Switching palettes does not erase overrides.
 
-Run the standard `bin/magento setup:upgrade` when installing or upgrading to 2.0.0. A one-time data patch selects `Existing configuration` (`legacy`) for historical installations without an explicit V2 choice, including V1 installations which never saved their default settings. A genuinely fresh installation uses the XML default `green` (and centered sign-in title). Existing default-scope V2 presets, including Native, Legacy and deployed/locked values, are left intact; already-configured pre-release V2 installations with other V2 fields but no explicit preset also keep their implicit Green base. The patch adds at most one default-scope config entry, never deletes or rewrites historical settings, and never changes media or authentication. Saved V1 settings (custom takes priority over preset) are resolved through the unified engine until an explicit V2 theme is selected. Legacy is not a selectable family in the Studio. The historical configuration paths and defaults remain available for migration; the old theme stylesheets and configuration groups are removed. Explicitly selecting another palette stops reading the old flags and colors. Blank login colors inherit the selected explicit V2 palette, not individual admin overrides. Native and unmigrated V1 configurations retain their former fallback behavior. To return to native styling, select Native Magento and clear explicit overrides, titles and logos.
+Run the standard `bin/magento setup:upgrade` when installing or upgrading. Introduced in 2.0.0, a one-time data patch selects `Existing configuration` (`legacy`) for historical installations without an explicit V2 choice, including V1 installations which never saved their default settings. A genuinely fresh installation uses the XML default `green` (and centered sign-in title). Existing default-scope V2 presets, including Native, Legacy and deployed/locked values, are left intact; already-configured pre-release V2 installations with other V2 fields but no explicit preset also keep their implicit Green base. The patch adds at most one default-scope config entry, never deletes or rewrites historical settings, and never changes media or authentication. Saved V1 settings (custom takes priority over preset) are resolved through the unified engine until an explicit V2 theme is selected. Legacy is not a selectable family in the Studio. The historical configuration paths and defaults remain available for migration; the old theme stylesheets and configuration groups are removed. Explicitly selecting another palette stops reading the old flags and colors. Blank login colors inherit the selected explicit V2 palette, not individual admin overrides. Native and unmigrated V1 configurations retain their former fallback behavior. To return to native styling, select Native Magento and clear explicit overrides, titles and logos.
 
 ### Administration and sign-in
 
