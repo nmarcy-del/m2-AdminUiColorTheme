@@ -8,13 +8,9 @@ use Magento\Framework\View\Helper\SecureHtmlRenderer;
 /** @var Escaper $escaper */
 /** @var SecureHtmlRenderer $secureRenderer */
 
-$styles = $block->getBrandingStyles();
+$styles = $block->getBrandingStyles() . $block->getAdminLogoStyles();
 $title = $block->getLoginTitle();
-// Scope dimensions to module branding (uploaded or bundled), not native Magento assets.
-$styles .= 'body:not(.page-layout-admin-login) .menu-wrapper .logo-img:is('
-    . '[src*="/del001/admin_branding/logo-"],[src*="/Del001_AdminUiColorSwap/images/default/admin-logo.png"])'
-    . '{width:auto!important;height:auto!important;max-width:32px;max-height:32px;object-fit:contain;}'
-    . 'body.page-layout-admin-login .login-header .logo:has(.logo-img:is('
+$styles .= 'body.page-layout-admin-login .login-header .logo:has(.logo-img:is('
     . '[src*="/del001/admin_branding/logo-"],[src*="/Del001_AdminUiColorSwap/images/default/login-logo.png"]))'
     . '{display:block!important;width:100%;text-align:center;}'
     . 'body.page-layout-admin-login .login-header .logo-img:is('

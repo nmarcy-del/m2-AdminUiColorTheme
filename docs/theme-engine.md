@@ -63,7 +63,7 @@ python3 Test/Browser/preview-fixture.py
 
 The browser fixture serves only synthetic fields on loopback and uses a minimal event/AMD adapter, not Magento's real RequireJS or jQuery. For changes to the preview, check actual Magento pages, including CSP, keyboard, color picker events, header placement, file selection and minified assets.
 
-The existing V1 groups are hidden by removal from system.xml, not deleted from the database. The original background and logo paths stay intact. Logo display caps are 32 x 32 (admin) and 240 x 120 (login, centered); native logos are excluded. No upload limit changes. The configuration currently has two General appearance groups to preserve storage paths; they remain separate in L05 to avoid changing storage paths or preview bindings.
+The existing V1 groups are hidden by removal from system.xml, not deleted from the database. The original background and logo paths stay intact. The custom or bundled admin logo defaults to 32 × 32 px. Theme Studio Branding accepts integer maxima of 1–88 px for width and 1–41 px for height. Magento’s native admin icon uses the menu’s 35 × 41 px slot styling. The separate sign-in branding uses its centered 240 × 120 px area. The configuration currently has two General appearance groups to preserve storage paths; they remain separate in L05 to avoid changing storage paths or preview bindings.
 
 ## Configuration UX (L05)
 

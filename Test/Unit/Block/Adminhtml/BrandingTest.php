@@ -4,6 +4,7 @@ namespace Del001\AdminUiColorSwap\Test\Unit\Block\Adminhtml;
 
 use Del001\AdminUiColorSwap\Block\Adminhtml\Branding;
 use Del001\AdminUiColorSwap\Helper\Data;
+use Del001\AdminUiColorSwap\Model\AdminLogoSize;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -82,6 +83,44 @@ class BrandingTest extends TestCase
                 self::assertStringContainsString('text-align:' . $alignment . '!important', $block->getBrandingStyles());
             }
         }
+    }
+
+    public function testAdminLogoStylesUseIndependentValidatedCaps(): void
+    {
+        $width = 'ui_theme/admin_branding/logo_max_width';
+        $height = 'ui_theme/admin_branding/logo_max_height';
+        $default = $this->branding([]);
+        self::assertStringContainsString(
+            'max-width:min(100%,32px);max-height:min(100%,32px)',
+            $default->getAdminLogoStyles()
+        );
+
+        $custom = $this->branding([$width => '88', $height => '1']);
+        self::assertStringContainsString(
+            'max-width:min(100%,88px);max-height:min(100%,1px)',
+            $custom->getAdminLogoStyles()
+        );
+        $custom->setData('del001_is_login_layout', true);
+        self::assertSame('', $custom->getAdminLogoStyles());
+
+        $invalid = $this->branding([$width => '88.0', $height => '42']);
+        self::assertSame($default->getAdminLogoStyles(), $invalid->getAdminLogoStyles());
+        $mixed = $this->branding([$width => '10px', $height => '41']);
+        self::assertStringContainsString(
+            'max-width:min(100%,32px);max-height:min(100%,41px)',
+            $mixed->getAdminLogoStyles()
+        );
+    }
+
+    public function testAdminLogoDimensionsRejectNonCanonicalAndOutOfRangeValues(): void
+    {
+        foreach ([null, [], true, 32.0, '32.0', '', '032', ' 32', "32\n", '3e1', '0', '89'] as $value) {
+            self::assertNull(AdminLogoSize::validate($value, 88));
+        }
+        self::assertSame(1, AdminLogoSize::validate('1', 88));
+        self::assertSame(88, AdminLogoSize::validate('88', 88));
+        self::assertSame(41, AdminLogoSize::validate(41, 41));
+        self::assertNull(AdminLogoSize::validate('42', 41));
     }
 
     public function testFooterCreditRequiresAnEffectiveThemeInBothLayouts(): void

@@ -128,11 +128,12 @@ define(['jquery', 'mage/translate', './preview-state', 'require'], function ($, 
         var form = document.getElementById('config-edit-form'), host, root, stylesheet,
             popup, popupHeading, popupBody, full, fullBody, fullButton, closeButton,
             current = null, pinned = false, timer, fullReturn, lastTrigger,
-            triggers = [], nativeLogo = config.nativeLogo,
+            triggers = [],
             studioFull, studioMount, studioTrigger, studioModule, studioStatus, studioLoading = false, studioListeners = new Set(),
             inlineHost, inlineReturn, inlineNotice, inlineReady = false, inlineAborted = false, inlineMount, nativeSave,
             boot = window.del001StudioBoot, saveArmed = false, saveTimer,
-            logos = state.localLogoPreviews(config, refreshLogos);
+            logos = state.localLogoPreviews(config, refreshLogos),
+            adminLogoLimits = config.adminLogoLimits || {};
 
         if (document.getElementById('del001-preview-host')) { return; }
         if (!form || !document.body.attachShadow) { if (boot) { boot.fail(); } return; }
@@ -173,7 +174,7 @@ define(['jquery', 'mage/translate', './preview-state', 'require'], function ($, 
         }
 
         function currentLogo(kind) {
-            var preview = localLogo(kind);
+            var preview = localLogo(kind), nativeLogo = state.nativeLogo(kind, config);
             if (preview.mode === 'local') { return preview.url; }
             if (['invalid', 'pending', 'unavailable'].indexOf(preview.mode) >= 0) { return nativeLogo; }
             if (preview.mode === 'saved' && config[kind + 'Logo'] && config[kind + 'Logo'] !== nativeLogo) {
@@ -188,6 +189,11 @@ define(['jquery', 'mage/translate', './preview-state', 'require'], function ($, 
         }
 
         function setImage(img, url) {
+            var admin = img.classList.contains('mock-admin-logo'),
+                nativeLogo = state.nativeLogo(admin ? 'admin' : 'login', config);
+            if (admin) {
+                img.classList.toggle('mock-native-admin-logo', url === nativeLogo);
+            }
             if (img.getAttribute('src') === url) { return; }
             img.onerror = function () {
                 if (img.getAttribute('src') === url && url !== nativeLogo) { setImage(img, nativeLogo); }
@@ -205,6 +211,14 @@ define(['jquery', 'mage/translate', './preview-state', 'require'], function ($, 
             });
             sampleRoot.querySelectorAll('.mock-admin-logo, .mock-login-logo').forEach(function (img) {
                 setImage(img, currentLogo(img.classList.contains('mock-login-logo') ? 'login' : 'admin'));
+            });
+            Object.keys(adminLogoLimits).forEach(function (axis) {
+                var limit = adminLogoLimits[axis], raw = read(limit.path, String(config.adminLogoDefaultSize)),
+                    pixels = Number(raw);
+                if (String(pixels) !== raw || !Number.isInteger(pixels) || pixels < 1 || pixels > limit.max) {
+                    pixels = config.adminLogoDefaultSize;
+                }
+                sampleRoot.style.setProperty('--del001-admin-logo-max-' + axis, pixels + 'px');
             });
             var title = sampleRoot.querySelector('.mock-login-title');
             if (title) {
@@ -292,6 +306,12 @@ define(['jquery', 'mage/translate', './preview-state', 'require'], function ($, 
             return !!el && !el.matches(':disabled') && !el.readOnly;
         }
 
+        function studioPaths() {
+            return Object.values(config.adminPaths).concat(Object.values(config.loginPaths),
+                [config.presetPath, 'ui_theme/login_branding/title', 'ui_theme/login_branding/title_alignment'],
+                Object.values(adminLogoLimits).map(function (limit) { return limit.path; }));
+        }
+
         function studioSnapshot() {
             var resolved = state.resolve(config, read), presetField = nativeField(config.presetPath),
                 preset = read(config.presetPath, config.preset) || 'legacy',
@@ -306,7 +326,13 @@ define(['jquery', 'mage/translate', './preview-state', 'require'], function ($, 
                         value: read(path, config.saved[path]), writable: writable(path), inherited: state.color((paths === config.loginPaths ? loginBase : base)[token])});
                 });
             });
-            return {preset: preset, presetWritable: writable(config.presetPath),
+            var adminLogoSize = {};
+            Object.keys(adminLogoLimits).forEach(function (axis) {
+                var limit = adminLogoLimits[axis];
+                adminLogoSize[axis] = {path: limit.path, max: limit.max, writable: writable(limit.path),
+                    value: read(limit.path, String(config.adminLogoDefaultSize))};
+            });
+            return {preset: preset, presetWritable: writable(config.presetPath), adminLogoSize: adminLogoSize,
                 bases: config.bases, presetGroups: config.presetGroups, maxBytes: config.maxBytes, maxDimension: config.maxDimension, logos: {admin: studioLogo('admin'), login: studioLogo('login')},
                 presets: presetField ? Array.prototype.slice.call(presetField.options).map(function (o) {
                     return {value: o.value, label: o.textContent};
@@ -317,9 +343,7 @@ define(['jquery', 'mage/translate', './preview-state', 'require'], function ($, 
         }
 
         function studioWrite(path, value) {
-            var allowed = Object.values(config.adminPaths).concat(Object.values(config.loginPaths),
-                [config.presetPath, 'ui_theme/login_branding/title', 'ui_theme/login_branding/title_alignment']);
-            if (allowed.indexOf(path) === -1 || !writable(path) || typeof value !== 'string') { return; }
+            if (studioPaths().indexOf(path) === -1 || !writable(path) || typeof value !== 'string') { return; }
             if (path === config.presetPath && !Object.prototype.hasOwnProperty.call(config.bases, value)) { return; }
             if (path === 'ui_theme/login_branding/title_alignment' && ['', 'left', 'center', 'right'].indexOf(value) < 0) { return; }
             nativeField(path).value = value;
@@ -329,7 +353,7 @@ define(['jquery', 'mage/translate', './preview-state', 'require'], function ($, 
         function studioLogo(kind) {
             var fields = logoFields(kind), file = fields.input && fields.input.files && fields.input.files[0],
                 deleted = !!(fields.deleted && fields.deleted.checked),
-                mode = localLogo(kind).mode, url = currentLogo(kind);
+                mode = localLogo(kind).mode, url = currentLogo(kind), nativeLogo = state.nativeLogo(kind, config);
             var saved = !!config[kind + 'Logo'] && config[kind + 'Logo'] !== nativeLogo;
             if (mode === 'native' || (mode === 'saved' && !saved)) {
                 mode = url === nativeLogo ? 'native' : 'default';
@@ -416,8 +440,8 @@ define(['jquery', 'mage/translate', './preview-state', 'require'], function ($, 
             form.before(inlineNotice);
             if (inlineAborted || (boot && boot.expired())) { failInline(); return; }
             // Never conceal the native form if the expected configuration contract is incomplete.
-            if (!nativeSave || typeof load !== 'function' || !Object.values(config.adminPaths).concat(
-                Object.values(config.loginPaths), [config.presetPath, 'ui_theme/login_branding/title', 'ui_theme/login_branding/title_alignment']).every(nativeField)) {
+            if (!nativeSave || typeof load !== 'function' || !adminLogoLimits.width || !adminLogoLimits.height ||
+                !studioPaths().every(nativeField)) {
                 failInline(); return;
             }
             inlineHost = node('div', 'del001-studio-inline');

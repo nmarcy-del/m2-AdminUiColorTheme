@@ -14,7 +14,7 @@ spl_autoload_register(static function (string $class) use ($moduleRoot): void {
     if (is_file($file)) {
         require_once $file;
     }
-});
+}, true, true);
 
 if (!function_exists('__')) {
     function __($text, ...$arguments)
