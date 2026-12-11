@@ -1,0 +1,165 @@
+"""Computed styles for the 2.0.1 components on synthetic Magento markup."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+
+from playwright.sync_api import sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[2]
+CASES = json.loads(subprocess.check_output(
+    ['php', str(ROOT / 'Test/Standalone/admin-style-fixture.php'), '--custom'], text=True
+))
+MARKUP = '''<!doctype html>
+<style>
+    :root { color: black; background: white; }
+    .admin__addon-prefix::before, .admin__addon-suffix::before,
+    .page-actions-inner::before, .action-delete::before { content: "·"; }
+    .action-select::after, .selectmenu-toggle::after, .admin__action-dropdown::after {
+        content: ""; border: 4px solid transparent; border-top-color: black;
+    }
+    .jstree-hovered, .jstree-clicked { background: white; }
+</style>
+<style id="theme"></style>
+<main class="page-content">
+<section id="customer" class="fieldset-wrapper customer-information">
+    <div class="admin__page-section-title"><span class="title">Customer</span></div>
+    <address>Synthetic billing address</address>
+    <table class="admin__table-secondary"><tbody>
+        <tr><td>Sample row one</td></tr><tr><td>Sample row two</td></tr>
+    </tbody></table>
+</section>
+<div class="page-main-actions">
+    <div class="page-actions _fixed"><div class="page-actions-inner"></div>
+        <div class="page-actions-buttons">
+            <button class="back">Back</button>
+            <button class="action-default" disabled>Reset</button>
+            <button>Make order</button>
+        </div>
+    </div>
+</div>
+<div class="admin__control-addon">
+    <input class="admin__control-text"><label class="admin__addon-prefix"><span>CHF</span></label>
+</div>
+<div class="admin__control-addon">
+    <input class="admin__control-text"><label class="admin__addon-suffix"><span>kgs</span></label>
+</div>
+<div class="action-select-wrap">
+    <button class="action-select">Categories</button>
+    <span class="admin__action-multiselect-crumb"><span>Category</span></span>
+    <button class="action-basic">New Category</button>
+</div>
+<header class="page-header"><button class="admin__action-dropdown">Account</button></header>
+<div class="selectmenu"><button class="selectmenu-toggle">Pager</button></div>
+<div class="sticky-header">
+    <span class="data-grid-cap-left"></span><span class="data-grid-cap-right"></span>
+    <div class="admin__data-grid-filters-wrap"></div>
+</div>
+<section class="admin__scope-old">
+    <div id="invoice" class="admin__page-section-item">
+        <div class="admin__page-section-item-title">Invoice</div>
+        <table class="data-table"><thead><tr><th>Title</th></tr></thead>
+            <tbody><tr><td>Sample line</td></tr></tbody>
+        </table>
+        <table class="order-subtotal-table"><tfoot><tr><td><strong>12 CHF</strong></td></tr></tfoot></table>
+    </div>
+    <div id="shipment" class="admin__page-section-item">
+        <div class="admin__page-section-item-title">Shipment</div>
+        <address class="admin__page-section-item-content">Synthetic address</address>
+        <table class="admin__control-table"><tbody><tr><td>Tracking</td></tr></tbody></table>
+    </div>
+    <table id="dynamic" class="admin__control-table"><thead><tr><th>Responsive Items</th></tr></thead>
+        <tbody><tr><td><button class="action-delete">Delete</button></td></tr></tbody>
+    </table>
+    <div class="rule-tree-wrapper"><ul class="rule-tree"><li class="rule-param"><span class="label">ALL</span></li></ul></div>
+    <ul><li class="admin__page-nav-item ui-state-active"><a class="admin__page-nav-link" href="#general">Integration Info</a></li></ul>
+    <fieldset id="general" class="fieldset"><legend class="legend"><span>General</span></legend></fieldset>
+    <div data-role="resource-tree">
+        <a href="#" class="jstree-anchor">Resource</a>
+        <a href="#" class="jstree-anchor jstree-hovered">Hovered</a>
+        <a href="#" class="jstree-anchor jstree-clicked">Selected</a>
+        <i class="jstree-icon"></i>
+    </div>
+    <a id="ordinary-link" href="#">Ordinary page link</a>
+</section>
+</main>
+'''
+
+CHECKS = [
+    ('UI-01', '#customer', 'background-color', 'surface-background'),
+    ('UI-01', '#customer .title', 'color', 'heading-text'),
+    ('UI-01', '#customer address', 'color', 'content-text'),
+    ('UI-01', '#customer tbody tr:nth-child(1) td', 'background-color', 'surface-alternate-background'),
+    ('UI-01', '#customer tbody tr:nth-child(2) td', 'background-color', 'surface-background'),
+    ('UI-02', '.page-actions .back', 'color', 'content-text'),
+    ('UI-02', '.page-actions .action-default:disabled', 'color', 'secondary-button-text'),
+    ('UI-03', '.admin__addon-prefix span', 'color', 'input-text'),
+    ('UI-03', '.admin__addon-prefix::before', 'background-color', 'input-background'),
+    ('UI-04', '.page-actions-buttons > button:last-child', 'color', 'content-text'),
+    ('UI-05', '.page-actions-inner::before', 'color', 'heading-text'),
+    ('UI-06', '.admin__addon-suffix span', 'color', 'input-text'),
+    ('UI-06', '.admin__addon-suffix::before', 'background-color', 'input-background'),
+    ('UI-07', '.admin__action-multiselect-crumb', 'background-color', 'secondary-button-background'),
+    ('UI-07', '.action-basic', 'color', 'secondary-button-text'),
+    ('UI-07', '.action-select::after', 'border-top-color', 'secondary-button-text'),
+    ('UI-08', '.sticky-header', 'background-color', 'surface-background'),
+    ('UI-08', '.data-grid-cap-left', 'background-color', 'surface-background'),
+    ('UI-08', '.data-grid-cap-right', 'background-color', 'surface-background'),
+    ('UI-09', '#invoice .admin__page-section-item-title', 'color', 'heading-text'),
+    ('UI-09', '#invoice .data-table th', 'background-color', 'surface-alternate-background'),
+    ('UI-10', '.order-subtotal-table strong', 'color', 'heading-text'),
+    ('UI-11', '#shipment', 'background-color', 'surface-background'),
+    ('UI-11', '#shipment address', 'color', 'content-text'),
+    ('UI-12', '#shipment .admin__control-table td', 'background-color', 'surface-background'),
+    ('UI-13', '#dynamic th', 'background-color', 'surface-alternate-background'),
+    ('UI-13', '#dynamic .action-delete::before', 'color', 'content-text'),
+    ('UI-14', '.rule-param .label', 'color', 'content-text'),
+    ('UI-14', '.rule-tree-wrapper', 'background-color', 'surface-background'),
+    ('UI-15', '.admin__page-nav-link', 'background-color', 'surface-alternate-background'),
+    ('UI-16', '.fieldset .legend span', 'color', 'heading-text'),
+    ('UI-17', '.jstree-anchor:first-child', 'color', 'content-text'),
+    ('UI-17', '.jstree-hovered', 'background-color', 'grid-hover-background'),
+    ('UI-17', '.jstree-clicked', 'background-color', 'grid-selected-background'),
+    ('Existing links', '#ordinary-link', 'color', 'link'),
+    ('Existing account dropdown', '.admin__action-dropdown::after', 'border-top-color', 'secondary-button-text'),
+    ('Existing pagination', '.selectmenu-toggle::after', 'border-top-color', 'secondary-button-text'),
+]
+
+
+def rgb(hex_color):
+    return 'rgb({}, {}, {})'.format(*(int(hex_color[i:i + 2], 16) for i in (1, 3, 5)))
+
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path=os.getenv('CHROMIUM') or None)
+    page = browser.new_page()
+    page.set_content(MARKUP)
+
+    def computed(selector, property_name):
+        element, separator, pseudo = selector.partition('::')
+        return page.locator(element).evaluate(
+            '(node, [property, pseudo]) => getComputedStyle(node, pseudo).getPropertyValue(property)',
+            [property_name, separator + pseudo if separator else None],
+        )
+
+    baseline = [computed(selector, prop) for _, selector, prop, _ in CHECKS]
+    assert CASES['dark-custom']['tokens']['heading-text'] == '#ffd8a8'
+    for name in ('dark', 'light', 'nord-snow-blue', 'dark-custom'):
+        case = CASES[name]
+        page.locator('#theme').evaluate('(node, css) => node.textContent = css', case['css'])
+        for label, selector, prop, token in CHECKS:
+            actual = computed(selector, prop)
+            expected = rgb(case['tokens'][token])
+            assert actual == expected, (name, label, selector, prop, actual, expected)
+        icon_filter = computed('.jstree-icon', 'filter')
+        assert icon_filter == ('invert(1) hue-rotate(180deg)' if name.startswith('dark') else 'none')
+        page.locator('.jstree-anchor:first-child').hover()
+        assert computed('.jstree-anchor:first-child', 'color') == rgb(case['tokens']['content-text'])
+        page.mouse.move(0, 0)
+
+    page.locator('#theme').evaluate('(node, css) => node.textContent = css', CASES['native']['css'])
+    assert [computed(selector, prop) for _, selector, prop, _ in CHECKS] == baseline
+    print(f'PASS: {len(CHECKS)} computed properties on four themed palettes including custom, and Native')
+    browser.close()

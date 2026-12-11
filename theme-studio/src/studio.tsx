@@ -1,5 +1,5 @@
 import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { changed, draftOf, parseDraft, serialize, validColor, validTitle, type Draft } from './draft';
+import { changed, draftOf, logoAxes, parseDraft, serialize, validColor, validLogoSize, validTitle, type Draft, type LogoSizeFields } from './draft';
 import { createRoot, type Root } from 'react-dom/client';
 
 type Colors = Record<string, string>;
@@ -12,6 +12,7 @@ type Logo = {name: string; mode: 'local' | 'invalid' | 'pending' | 'unavailable'
 type Snapshot = {
     preset: string; presets: {value: string; label: string}[];
     presetWritable: boolean; maxBytes: number; maxDimension: number; bases: Record<string, Colors>; presetGroups: Record<string, PresetGroup>; logos: Record<LogoKind, Logo>; fields: Field[]; admin: Colors; login: Colors; title: string; titleWritable: boolean; titleAlignment: string; alignmentWritable: boolean;
+    adminLogoSize: LogoSizeFields;
 };
 type Bridge = {
     snapshot(): Snapshot;
@@ -126,7 +127,7 @@ const categories = [
 ] as const;
 type Category = typeof categories[number][0];
 const categoryViews: Record<Category, View> = {palettes:'overview', appearance:'overview', navigation:'navigation',
-    controls:'controls', grids:'grids', dialogs:'dialogs', login_branding:'login', branding:'login'};
+    controls:'controls', grids:'grids', dialogs:'dialogs', login_branding:'login', branding:'overview'};
 const groupOf = (snapshot: Snapshot): PresetGroup => snapshot.presetGroups[snapshot.preset] || {mode:'light',family:'Core Light',accent:'Default'};
 const asColor = (value: string | undefined, fallback: string) => value && hex.test(value) ? value : fallback;
 function PaletteCard({preset, base, selected, disabled, choose}: {preset: {value:string;label:string}; base:Colors;
@@ -150,16 +151,26 @@ function LiveSample({bridge,snapshot,view}: {bridge:Bridge;snapshot:Snapshot;vie
     useLayoutEffect(()=>{if(sample) bridge.decorate(sample,view);},[sample,view,snapshot,bridge]);
     return <div ref={setSample} className={'mock '+(view==='login'?'login-sample':'admin-sample')}><Sample kind={view} t={bridge.translate}/></div>;
 }
-function LogoCard({kind,snapshot,bridge}: {kind:LogoKind;snapshot:Snapshot;bridge:Bridge}) {
+function LogoCard({kind,snapshot,bridge,onSizeChange}: {kind:LogoKind;snapshot:Snapshot;bridge:Bridge;onSizeChange?:(path:string,value:string)=>void}) {
     const [sample,setSample]=useState<HTMLElement|null>(null), logo=snapshot.logos[kind], t=bridge.translate;
     useLayoutEffect(()=>{if(sample) bridge.decorate(sample,kind==='login'?'login':'overview');},[sample,snapshot,kind,bridge]);
     return <section className="studio-logo-card"><h3>{t(kind==='login'?'Sign-in logo':'Admin logo')}</h3>
         <div ref={setSample} className="studio-logo-sample"><img className={kind==='login'?'mock-login-logo':'mock-admin-logo'} alt={t(kind==='login'?'Sign-in logo':'Admin logo')}/></div>
-        <p className="studio-note">{kind==='login'?'240 × 120':'32 × 32'} px · PNG / JPEG · {snapshot.maxBytes / (1024 * 1024)} MiB · {snapshot.maxDimension} × {snapshot.maxDimension} px</p>
+        <p className="studio-note">{kind==='login'?'240 × 120 px · ':''}PNG / JPEG · {snapshot.maxBytes / (1024 * 1024)} MiB · {snapshot.maxDimension} × {snapshot.maxDimension} px</p>
         <p role="status" className={logo.mode==='invalid'?'studio-error':'studio-note'}>{logo.mode==='invalid'?t('Invalid image. Choose a valid PNG or JPEG.'):logo.mode==='pending'?t('Preparing logo preview…'):logo.mode==='unavailable'?t('Preview unavailable. The server will validate the selected image on save.'):logo.name||t(logo.deleted?(logo.mode==='default'?'Will use default Del001 logo':'Will use native logo'):logo.saved?'Saved custom logo':logo.mode==='default'?'Default Del001 logo':'Native logo')}</p>
         <div className="studio-actions"><button type="button" disabled={!logo.canChoose} onClick={()=>bridge.logoAction?.(kind,'choose')}>{t('Choose image')}</button>
         {logo.name&&<button type="button" onClick={()=>bridge.logoAction?.(kind,'clear')}>{t('Clear selection')}</button>}
         {logo.saved&&logo.canDelete&&<button type="button" onClick={()=>bridge.logoAction?.(kind,logo.deleted?'restore':'delete')}>{t(logo.deleted?'Keep saved logo':'Reset logo to default')}</button>}</div>
+        {kind==='admin'&&logoAxes.map(axis=>{
+            const field=snapshot.adminLogoSize[axis];
+            return <label className="studio-label" key={axis}>
+                {t(axis==='width'?'Maximum width (px)':'Maximum height (px)')}
+                <input type="text" inputMode="numeric" disabled={!field.writable} value={field.value}
+                    aria-invalid={!validLogoSize(field.value,field.max)}
+                    onChange={event=>onSizeChange?.(field.path,event.currentTarget.value)}/>
+                <span className="studio-note">1–{field.max} px</span>
+            </label>;
+        })}
     </section>;
 }
 function InlineStudio({bridge}:{bridge:Bridge}) {
@@ -182,6 +193,10 @@ function InlineStudio({bridge}:{bridge:Bridge}) {
         if(current.presetWritable&&current.preset!==draft.preset) bridge.setPreset(draft.preset);
         if(current.titleWritable&&current.title!==draft.title) bridge.write('ui_theme/login_branding/title',draft.title);
         if(current.alignmentWritable&&current.titleAlignment!==draft.titleAlignment) bridge.write('ui_theme/login_branding/title_alignment',draft.titleAlignment);
+        for (const axis of logoAxes) {
+            const field=current.adminLogoSize[axis];
+            if(field.writable&&field.value!==draft.adminLogoSize[axis]) bridge.write(field.path,draft.adminLogoSize[axis]);
+        }
         current.fields.forEach(f=>{if(f.writable&&Object.prototype.hasOwnProperty.call(draft.colors,f.token)&&f.value!==draft.colors[f.token]) bridge.write(f.path,draft.colors[f.token]);});
     }
     function step(undo:boolean) {
@@ -191,7 +206,7 @@ function InlineStudio({bridge}:{bridge:Bridge}) {
     function changeCategory(next:Category) {setCategory(next);setView(categoryViews[next]);setQuery('');}
     function exportTheme() {
         const current=draftOf(bridge.snapshot());
-        if(!validTitle(current.title)||Object.values(current.colors).some(v=>!validColor(v))){setNotice(t('Correct invalid fields before exporting.'));return;}
+        if(!validTitle(current.title)||Object.values(current.colors).some(v=>!validColor(v))||invalidLogoSize){setNotice(t('Correct invalid fields before exporting.'));return;}
         const url=URL.createObjectURL(new Blob([serialize(current)],{type:'application/json'})), a=document.createElement('a');
         a.href=url;a.download='del001-theme.json';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
@@ -202,8 +217,9 @@ function InlineStudio({bridge}:{bridge:Bridge}) {
         } catch {setNotice(t('Theme import rejected. Use a complete, valid exported theme file.'));}
         finally {if(file.current)file.current.value='';}
     }
-    const draft=draftOf(snapshot), modified=changed(original.current,draft)||Object.values(snapshot.logos).some(l=>l.name||l.deleted),
-        invalid=!validTitle(snapshot.title)||snapshot.fields.some(f=>!validColor(f.value))||Object.values(snapshot.logos).some(l=>l.mode==='invalid'),
+    const invalidLogoSize=logoAxes.some(axis=>!validLogoSize(snapshot.adminLogoSize[axis].value,snapshot.adminLogoSize[axis].max)),
+        draft=draftOf(snapshot), modified=changed(original.current,draft)||Object.values(snapshot.logos).some(l=>l.name||l.deleted),
+        invalid=!validTitle(snapshot.title)||snapshot.fields.some(f=>!validColor(f.value))||invalidLogoSize||Object.values(snapshot.logos).some(l=>l.mode==='invalid'),
         pending=Object.values(snapshot.logos).some(l=>l.mode==='pending'),
         colors={...snapshot.admin,...snapshot.login}, warnings=pairs.flatMap(([fg,bg])=>{const ratio=contrast(colors[fg]||'',colors[bg]||'');return ratio!==null&&ratio<4.5?[{fg,bg,ratio}]:[];}),
         tested=pairs.filter(([fg,bg])=>contrast(colors[fg]||'',colors[bg]||'')!==null).length,
@@ -230,8 +246,8 @@ function InlineStudio({bridge}:{bridge:Bridge}) {
         <nav className="studio-nav" aria-label={t('Settings sections')}>{categories.map(([key,label])=><button type="button" key={key} aria-pressed={category===key} onClick={()=>changeCategory(key)}>{t(label)}</button>)}</nav>
         <div className="studio-tools"><label className="studio-search">{t('Search all colors')}<input type="search" value={query} onChange={e=>setQuery(e.currentTarget.value)} placeholder={t('Find a color or component')}/></label>
             <div className="studio-actions"><input ref={file} type="file" hidden accept=".json,application/json" onChange={e=>void importTheme(e.currentTarget.files?.[0])}/><button type="button" onClick={()=>file.current?.click()}>{t('Import JSON')}</button><button type="button" onClick={exportTheme}>{t('Export JSON')}</button></div></div>
-        <p className="studio-note studio-import-note">{t('Import, export and history cover colors, palette, title and alignment; logo files are excluded.')}</p>
-        {notice&&<p className="studio-notice" role="status">{notice}</p>}{invalid&&<p className="studio-error" role="alert">{t('Correct invalid colors, title or logo before saving.')}</p>}
+        <p className="studio-note studio-import-note">{t('Import, export and history include admin logo dimensions. Logo files are excluded.')}</p>
+        {notice&&<p className="studio-notice" role="status">{notice}</p>}{invalid&&<p className="studio-error" role="alert">{t('Correct invalid colors, title or logo settings before saving.')}</p>}
         <div className="studio-workspace">
             <section className="studio-editor" aria-label={t('Theme settings')}>
                 {category==='palettes'&&!search&&<><div className="studio-section-heading"><h2>{t('Choose a palette')}</h2><p>{t('Choose light or dark, a theme, then an environment accent. The navigation uses two shades of the accent; explicit overrides are kept.')}</p></div>
@@ -242,7 +258,7 @@ function InlineStudio({bridge}:{bridge:Bridge}) {
                     {snapshot.preset==='legacy'&&<p className="studio-note">{t('Your existing configuration is preserved until you select a theme.')}</p>}
                     <div className="studio-summary"><strong>{snapshot.presets.find(p=>p.value===snapshot.preset)?.label||snapshot.preset}</strong><p>{snapshot.fields.filter(f=>f.value!=='').length} {t('explicit color overrides')}</p><button type="button" onClick={()=>edit(()=>snapshot.fields.filter(f=>f.writable&&f.value!=='').forEach(f=>bridge.write(f.path,'')))} disabled={!snapshot.fields.some(f=>f.writable&&f.value!=='')}>{t('Clear all color overrides')}</button></div>
                     <p className="studio-note">{t('Blank admin and sign-in colors inherit the selected theme. Explicit overrides remain independent.')}</p></>}
-                {category==='branding'&&!search&&<><div className="studio-section-heading"><h2>{t('Branding')}</h2><p>{t('Manage the two logos independently.')}</p></div>{(['admin','login'] as const).map(k=><LogoCard key={k} kind={k} bridge={bridge} snapshot={snapshot}/>)}</>}
+                {category==='branding'&&!search&&<><div className="studio-section-heading"><h2>{t('Branding')}</h2><p>{t('Manage the two logos independently.')}</p></div>{(['admin','login'] as const).map(k=><LogoCard key={k} kind={k} bridge={bridge} snapshot={snapshot} onSizeChange={(path,value)=>edit(()=>bridge.write(path,value))}/>)}</>}
                 {category==='login_branding'&&!search&&<><div className="studio-section-heading"><h2>{t('Sign-in page')}</h2><p>{t('Independent branding and optional color overrides for authentication.')}</p></div>
                     <label className="studio-label">{t('Sign-in title')}<input type="text" disabled={!snapshot.titleWritable} maxLength={120} value={snapshot.title} aria-invalid={!validTitle(snapshot.title)} onChange={e=>edit(()=>bridge.write('ui_theme/login_branding/title',e.currentTarget.value))}/></label><label className="studio-label">{t('Sign-in title alignment')}<select aria-label={t('Sign-in title alignment')} value={snapshot.titleAlignment} disabled={!snapshot.alignmentWritable} onChange={e=>edit(()=>bridge.write('ui_theme/login_branding/title_alignment',e.currentTarget.value))}>{[['','Native (left)'],['left','Left'],['center','Center'],['right','Right']].map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}</select></label><LogoCard kind="login" bridge={bridge} snapshot={snapshot}/></>}
                 {(search||!['palettes','branding'].includes(category))&&<><div className="studio-section-heading"><h2>{search?t('Search results'):t('Colors')}</h2><p>{fields.length} {t('settings')}</p></div>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Del001\AdminUiColorSwap\Block\Adminhtml;
 
 use Del001\AdminUiColorSwap\Helper\Data;
+use Del001\AdminUiColorSwap\Model\AdminLogoSize;
 use Del001\AdminUiColorSwap\Model\LoginTitle;
 use Del001\AdminUiColorSwap\Model\Theme\Catalog;
 use Del001\AdminUiColorSwap\Model\Theme\Resolver;
@@ -52,5 +53,23 @@ class Branding extends Template
                 . 'body.page-layout-admin-login .del001-login-title{text-align:' . $alignment . '!important;}';
         }
         return $styles;
+    }
+
+    public function getAdminLogoStyles(): string
+    {
+        if ($this->getData('del001_is_login_layout')) {
+            return '';
+        }
+
+        $size = [];
+        foreach (AdminLogoSize::LIMITS as $axis => $limit) {
+            $size[$axis] = AdminLogoSize::validate($this->_scopeConfig->getValue($limit['path']), $limit['max'])
+                ?? AdminLogoSize::DEFAULT_SIZE;
+        }
+
+        return 'body:not(.page-layout-admin-login) .menu-wrapper .logo .logo-img:is('
+            . '[src*="/del001/admin_branding/logo-"],[src*="/Del001_AdminUiColorSwap/images/default/admin-logo.png"])'
+            . '{width:auto!important;height:auto!important;object-fit:contain;vertical-align:top;'
+            . 'max-width:min(100%,' . $size['width'] . 'px);max-height:min(100%,' . $size['height'] . 'px);}';
     }
 }

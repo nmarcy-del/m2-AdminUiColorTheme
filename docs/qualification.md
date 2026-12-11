@@ -1,8 +1,39 @@
-# Admin UI Color Swap 2.0.0 — qualification report
+# Admin UI Color Swap - qualification report
+
+## Version 2.0.1 - final native qualification
+
+The final 2.0.1 candidate was qualified and visually accepted on 2026-12-11. It includes corrections to administration component styling and configurable maximum width and height for the sidebar logo.
+
+### Qualified candidate
+
+- Native qualification run: `f78aa3513cb3`.
+- Qualified functional delivery commit: `79ac7f0763d7565d55583817b113725500877d19`.
+- SHA-256 of the approved 96-file candidate archive, before the documentation-only follow-up: `bc160de7b37bfe4cf2422061069fff80e59e25ac4dda7b7cc14c2154420105c0`.
+- Git review: `7b733f0a6513`; the workshop verified that the reviewed Git tree matched the approved archive.
+
+### Native compatibility matrix
+
+| Magento Open Source | PHP series | Declared native recipes |
+| --- | --- | --- |
+| 2.4.6 | 8.1 | 11/11 Pass |
+| 2.4.6 | 8.2 | 11/11 Pass |
+| 2.4.7 | 8.3 | 11/11 Pass |
+| 2.4.8 | 8.4 | 11/11 Pass |
+| 2.4.9 | 8.5 | 11/11 Pass |
+
+The workshop reported PASS on all five profiles (55 recipe executions in total, not 55 distinct test cases). The maintainer completed manual visual acceptance on Magento 2.4.9, including the corrected administration components and the new sidebar logo dimension controls. See [CHANGELOG.md](../CHANGELOG.md) for the functional changes.
+
+### Scope and limitations
+
+These results refer to the exact frozen functional candidate identified above. They do not establish a new Composer distribution qualification for the final archive, exhaustive restricted-role coverage, or compatibility with every Magento patch level or extension combination. The previous 2.0.0 results below are retained as historical evidence and are not presented as newly executed 2.0.1 checks. The existing security, authentication, dependency and deployment caveats continue to apply. Private test logs, fixtures and credentials are not included in the distribution.
+
+Documentation-only changes following the qualified delivery do not change its executable sources. The archive checksum above identifies the approved pre-documentation candidate, not any archive regenerated after this documentation update.
+
+## Historical qualification - version 2.0.0
 
 This report consolidates the L08 security review, L09 migration, L10 compatibility, L11 rollback and the subsequent Codex Dev native/browser pilot, completed through 2026-12-01. It records the accepted release scope rather than a new test plan.
 
-## Qualified source
+### Qualified source
 
 - Color Swap functional candidate Git tree: `d4b6054d632244ce42fff74b0280db23d19b21f5`.
 - Del001 Core functional candidate Git tree: `4a89a26e1129ce1cfdf804e35be3467b02d74d40`.
@@ -10,7 +41,7 @@ This report consolidates the L08 security review, L09 migration, L10 compatibili
 
 The final compatibility pilot used the frozen module sources. Earlier migration and rollback evidence on Magento 2.4.6 / PHP 8.2 predates the final frontend-only Prototype.js compatibility correction; subsequent package, frontend and native checks covered the final candidate. Release documentation and sponsorship changes do not modify these executable sources or package requirements. Historical private logs and test accounts are not distributed.
 
-## Compatibility matrix
+### Compatibility matrix
 
 | Magento Open Source | PHP | PHPUnit in L10 | Native runtime | Authenticated browser recipe | Module installation scope |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -24,7 +55,7 @@ All recorded L10 PHPUnit runs above passed. Counts describe the suite on each pr
 
 Magento 2.4.5 remains supported by Color Swap 1.x, not V2. The matrix lists tested combinations, not all Magento patch versions or all combinations of PHP, database, search and third-party extensions.
 
-## Automated and native checks
+### Automated and native checks
 
 Recorded L10 checks include:
 
@@ -37,7 +68,7 @@ Recorded L10 checks include:
 
 The fixtures exercise controlled markup or test doubles. They complement, but do not replace, native Magento and browser recipes. The 5,424 engine assertions and other isolated checks are not added to the PHPUnit assertion count as unique assertions.
 
-## Authenticated browser qualification
+### Authenticated browser qualification
 
 The final Codex Dev pilot ran native checks and reported successful authenticated Chromium recipes for all five profiles. It checked the native admin login, Core menu and Theme Studio, configuration save/reload, independent branding and restoration of test configuration/media. Detailed reports were reviewed from the lab runs; raw private traces are not included. Manual UI acceptance on 2.4.7–2.4.9 was reported by the maintainer, while manual coverage on 2.4.6 / PHP 8.2 was partial and supplemented by the later automated recipe.
 
@@ -45,7 +76,7 @@ On both 2.4.6 profiles, the reports record two sequential authenticated browser 
 
 The pilot included a second authenticated smoke check after upgrade on 2.4.6 (both PHP versions), 2.4.7 and 2.4.8. On 2.4.9 the authenticated recipe preceded upgrade and the post-upgrade smoke was native/HTTP rather than a second authenticated browser run. Browser observations were under the lab's CSP configuration (report-only); they do not establish exhaustive enforced-CSP or third-party theme compatibility.
 
-## Installation, upgrade and rollback
+### Installation, upgrade and rollback
 
 - L09 preserves historical V1 configurations through the idempotent `PreserveLegacyTheme` patch. Fresh installations use Green and centered title alignment; explicit V2 and deployed values are retained.
 - On Magento 2.4.6 / PHP 8.2, migration scenarios and backup-based rollback were exercised in isolated databases, including Core alone and combined installation. The final frontend-only delta was subsequently qualified without unnecessarily repeating the database scenarios.
@@ -54,7 +85,7 @@ The pilot included a second authenticated smoke check after upgrade on 2.4.6 (bo
 
 Back up the database, media, code and Composer state before upgrading. Restore from a consistent pre-upgrade backup for rollback. Do not remove Core while an enabled extension depends on it.
 
-## Security and integration scope
+### Security and integration scope
 
 The security review was accepted on code review and targeted tests. Menu/ACL behavior was reviewed with 23 isolated checks across Core and Color; real restricted-role HTTP permutations were not exhaustively executed. CSRF and frontend isolation were reviewed against Magento's native configuration route and form handling. Real positive PNG/JPEG uploads were exercised during browser qualification, and GD-based tests cover additional invalid inputs. The module uses native authorization and persistence and does not relax CSP; custom media origins and policies still need deployment-specific checks.
 

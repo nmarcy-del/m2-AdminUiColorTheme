@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Del001\AdminUiColorSwap\Block\Adminhtml;
 
 use Del001\AdminUiColorSwap\Helper\Data;
+use Del001\AdminUiColorSwap\Model\AdminLogoSize;
 use Del001\AdminUiColorSwap\Model\LoginTitle;
 use Del001\AdminUiColorSwap\Model\Logo;
 use Del001\AdminUiColorSwap\Model\Theme\Catalog;
@@ -49,14 +50,18 @@ class Preview extends Template
             $config[$path] = $this->_scopeConfig->getValue($path);
         }
         $native = $this->getViewFileUrl('images/magento-logo.svg');
+        $nativeAdmin = $this->getViewFileUrl('images/magento-icon.svg');
         return PreviewConfig::build($config) + [
             'inlineStudio' => $this->isInlineStudio(),
             'stylesheet' => $this->getViewFileUrl('Del001_AdminUiColorSwap::css/preview.css'),
             'nativeLogo' => $native,
+            'nativeAdminLogo' => $nativeAdmin,
             'defaultAdminLogo' => $this->getViewFileUrl(Logo::DEFAULT_ADMIN),
             'defaultLoginLogo' => $this->getViewFileUrl(Logo::DEFAULT_LOGIN),
-            'adminLogo' => $this->logoUrl(Data::XML_PATH_ADMIN_LOGO, $native),
+            'adminLogo' => $this->logoUrl(Data::XML_PATH_ADMIN_LOGO, $nativeAdmin),
             'loginLogo' => $this->logoUrl(Data::XML_PATH_LOGIN_LOGO, $native),
+            'adminLogoLimits' => AdminLogoSize::LIMITS,
+            'adminLogoDefaultSize' => AdminLogoSize::DEFAULT_SIZE,
             'title' => LoginTitle::normalize($this->_scopeConfig->getValue(Data::XML_PATH_LOGIN_TITLE)),
             'titleAlignment' => LoginTitle::alignment($this->_scopeConfig->getValue(LoginTitle::ALIGNMENT_PATH)),
             'maxBytes' => Logo::MAX_SIZE * 1024,

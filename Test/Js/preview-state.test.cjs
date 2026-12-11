@@ -70,13 +70,13 @@ test('preview local logos are bounded, never SVG, delete falls back to native', 
 });
 
 test('bundled defaults follow the draft palette without accepting arbitrary asset IDs', () => {
-    const branding = {...config, nativeLogo:'/native.svg', defaultAdminLogo:'/admin.png', defaultLoginLogo:'/login.png'};
+    const branding = {...config, nativeLogo:'/native.svg', nativeAdminLogo:'/native-admin.svg', defaultAdminLogo:'/admin.png', defaultLoginLogo:'/login.png'};
     for (const preset of Object.keys(config.presetGroups).filter(preset => preset !== 'native')) {
         assert.equal(state.defaultLogo('admin', branding, read({[config.presetPath]:preset})), '/admin.png');
         assert.equal(state.defaultLogo('login', branding, read({[config.presetPath]:preset})), '/login.png');
     }
     for (const preset of ['native','legacy','', '__proto__','invalid']) {
-        assert.equal(state.defaultLogo('admin', branding, read({[config.presetPath]:preset})), '/native.svg');
+        assert.equal(state.defaultLogo('admin', branding, read({[config.presetPath]:preset})), '/native-admin.svg');
         assert.equal(state.defaultLogo('login', branding, read({[config.presetPath]:preset})), '/native.svg');
     }
 });

@@ -1,5 +1,42 @@
 # Changelog
 
+## [2.0.1]
+
+### Added
+
+- Theme Studio Branding can limit the sidebar logo to a width of 1–88 px and a height of 1–41 px. Both default to 32 px.
+- The live preview, undo/redo and portable theme JSON include these limits.
+
+### Fixed
+
+Admin components left with native light colours under dark palettes (selectors added to the existing tokens, no new setting):
+
+- UI-01 Customer View: white panel, alternate rows, section titles and billing address.
+- UI-02 Tertiary page actions (Back, Delete...) and disabled secondary buttons.
+- UI-03 / UI-06 Field prefixes and suffixes (currency, weight), including the old-style addons.
+- UI-04 Store Scope help icon and split button toggles.
+- UI-05 Product title of the sticky header.
+- UI-07 Category selector: tags, toggle box and arrow, New Category button.
+- UI-08 Sticky grid header: toolbar and filter strip.
+- UI-09 / UI-11 Invoice and shipment views: section titles, information tables and alternate rows.
+- UI-10 Invoice totals: subtotal, shipping and Grand Total.
+- UI-12 Shipping and Tracking table: background, headings, data and delete icon.
+- UI-13 Dynamic rows tables (e.g. Responsive Items): background, add and delete actions.
+- UI-14 Rule conditions builder: background, texts and operators.
+- UI-15 Active item of widget-based side navigation (e.g. Integration Info).
+- UI-16 Legends of old-style forms (e.g. the General panel of integrations).
+- Page action buttons drawn as "quaternary" by Magento (`action- scalable`, e.g. Login as Customer, Reset Password, Create Order): text colour.
+- Resource trees of integrations and user roles: label, node texts, hover and selection; jsTree icons inverted on dark surfaces only.
+- Resource labels and nodes keep the content color even when Magento renders them as links inside the page content.
+- Sticky grid side caps.
+- The existing account and pagination dropdown arrows retain the palette's secondary button color.
+- Icon buttons of legacy grids (e.g. Edit and Remove of the integrations grid).
+- First column of primary tables (shipment, invoice, order items) no longer flush left on themed rows.
+- Padding of the order, invoice and shipment section cards, Customer View and old-form fieldsets now that they are themed surfaces.
+
+Regression checks include `php Test/Standalone/admin-component-coverage.php` and
+`python3 Test/Browser/admin-component-coverage.py`.
+
 ## [2.0.0]
 
 ### Added

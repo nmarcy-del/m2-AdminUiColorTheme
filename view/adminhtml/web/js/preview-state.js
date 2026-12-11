@@ -131,11 +131,15 @@ define([], function () {
         return {get: get, clear: function () { Object.keys(entries).forEach(discard); }};
     }
 
+    function nativeLogo(kind, config) {
+        return kind === 'admin' && config.nativeAdminLogo ? config.nativeAdminLogo : config.nativeLogo;
+    }
+
     function defaultLogo(kind, config, read) {
         var preset = read(config.presetPath, config.preset) || 'legacy',
             groups = config.presetGroups || {},
             asset = kind === 'admin' ? config.defaultAdminLogo : config.defaultLoginLogo;
-        return preset !== 'native' && Object.prototype.hasOwnProperty.call(groups, preset) && asset ? asset : config.nativeLogo;
+        return preset !== 'native' && Object.prototype.hasOwnProperty.call(groups, preset) && asset ? asset : nativeLogo(kind, config);
     }
 
     // Studio chrome uses the persisted effective palette, or the selected draft preset's base.
@@ -196,5 +200,5 @@ define([], function () {
         }};
     }
 
-    return {color: color, title: title, fieldId: fieldId, resolve: resolve, logoMode: logoMode, localLogoPreviews: localLogoPreviews, defaultLogo: defaultLogo, studioChrome: studioChrome};
+    return {color: color, title: title, fieldId: fieldId, resolve: resolve, logoMode: logoMode, localLogoPreviews: localLogoPreviews, defaultLogo: defaultLogo, nativeLogo: nativeLogo, studioChrome: studioChrome};
 });

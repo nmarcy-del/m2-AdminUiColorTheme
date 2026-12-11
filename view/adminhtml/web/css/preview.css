@@ -12,13 +12,14 @@
 .admin-sample { background: var(--del001-page-background, #f5f5f5); color: var(--del001-content-text, #303030); padding: 14px; }
 .mock-overview { display: grid; grid-template-columns: minmax(100px, 29%) minmax(0, 1fr); gap: 12px; }
 .mock-main { min-width: 0; display: grid; gap: 8px; }
-.mock-navigation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 160px; }
+.mock-navigation { display: grid; grid-template-columns: minmax(0, 88px) minmax(0, 1fr); min-height: 160px; }
 .mock-overview .mock-navigation { grid-template-columns: 1fr; }
 .mock-menu { background: var(--del001-menu-background, #41362f); color: var(--del001-menu-text, #fff); padding: 8px 0; }
 .mock-menu-item { padding: 8px; }
 .mock-menu-item.active, .mock-menu-item:hover, .mock-submenu { background: var(--del001-menu-active-background, #4a4542); color: var(--del001-menu-active-text, var(--del001-menu-text, #fff)); }
 .mock-submenu { padding: 10px; display: grid; gap: 5px; align-content: start; }
-.mock-admin-logo { display: block; margin: 3px auto 10px; max-width: 32px; max-height: 32px; width: auto; height: auto; object-fit: contain; }
+.mock-admin-logo { display: block; margin: 3px auto 10px; max-width: min(100%, var(--del001-admin-logo-max-width, 32px)); max-height: var(--del001-admin-logo-max-height, 32px); width: auto; height: auto; object-fit: contain; }
+.mock-native-admin-logo { width: 35px; height: 41px; max-width: 100%; max-height: none; }
 .mock-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .mock-surface { background: var(--del001-surface-background, #fff); border: 1px solid var(--del001-border, #d6d6d6); padding: 10px; }
 .mock-page-title, .mock-heading { font-size: 16px; font-weight: 600; }

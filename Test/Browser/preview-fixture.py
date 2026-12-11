@@ -29,6 +29,10 @@ if DEFAULTS:
                   title='', adminLogo=CONFIG['nativeLogo'], loginLogo=CONFIG['nativeLogo'],
                   saved={path: '' for path in CONFIG['saved']})
     assert CONFIG['preset'] == 'green' and CONFIG['titleAlignment'] == 'center'
+CONFIG.update(adminLogoDefaultSize=32, adminLogoLimits={
+    axis: {'path': f'ui_theme/admin_branding/logo_max_{axis}', 'max': limit}
+    for axis, limit in [('width', 88), ('height', 41)]
+})
 CONFIG['inlineStudio'] = INLINE or INLINE_FAILURE or INLINE_TIMEOUT
 assert not (INLINE or INLINE_TIMEOUT) or STUDIO
 GROUPS = ['theme', 'admin_branding', 'appearance', 'navigation', 'controls', 'grids', 'dialogs', 'login_branding']
@@ -49,6 +53,8 @@ for group in GROUPS:
     for path, value in CONFIG['saved'].items():
         if path.split('/')[1] == group:
             markup += [field(path, value)]
+    if group == 'admin_branding':
+        markup += [field(limit['path'], '32') for limit in CONFIG['adminLogoLimits'].values()]
     if group == 'login_branding':
         markup += [field('ui_theme/login_branding/title', CONFIG['title']),
                    '<select id="ui_theme_login_branding_title_alignment" name="groups[login_branding][fields][title_alignment][value]">' + ''.join(f'<option value="{a}"{" selected" if a == CONFIG["titleAlignment"] else ""}>{a or "Native (left)"}</option>' for a in ('', 'left', 'center', 'right')) + '</select>']
@@ -117,7 +123,9 @@ document.getElementById('save').addEventListener('click', () => {
  if (window.rejectSave) { form.dispatchEvent(new Event('invalid', {bubbles:true})); return; }
  window.nativeSaves.push({visible: form.getBoundingClientRect().height > 0,
   preset: new FormData(form).get('groups[theme][fields][preset][value]'),
-  title: new FormData(form).get('groups[login_branding][fields][title][value]')});
+  title: new FormData(form).get('groups[login_branding][fields][title][value]'),
+  width: new FormData(form).get('groups[admin_branding][fields][logo_max_width][value]'),
+  height: new FormData(form).get('groups[admin_branding][fields][logo_max_height][value]')});
 });
 document.addEventListener('securitypolicyviolation', e => violations.push(e.violatedDirective));
 """
@@ -351,6 +359,37 @@ try:
                 expect(page.locator('#ui_theme_theme_preset')).to_have_value('nord-red')
                 expect(page.locator('#ui_theme_login_branding_title')).to_have_value('Imported title')
                 expect(page.locator('#ui_theme_login_branding_title_alignment')).to_have_value('right')
+                studio.get_by_role('button', name='Branding', exact=True).click()
+                admin_card = studio.locator('.studio-logo-card').filter(has=page.get_by_role('heading', name='Admin logo', exact=True))
+                width = admin_card.get_by_role('textbox', name=re.compile('Maximum width'))
+                height = admin_card.get_by_role('textbox', name=re.compile('Maximum height'))
+                img = admin_card.locator('img')
+                expect(width).to_have_value('32')
+                expect(height).to_have_value('32')
+                width.fill('89')
+                expect(width).to_have_attribute('aria-invalid', 'true')
+                expect(studio.get_by_role('button', name='Save configuration')).to_be_disabled()
+                width.fill('19')
+                expect(img).to_have_css('width', '19px')
+                expect(img).to_have_css('height', '19px')
+                studio.get_by_role('button', name='Undo', exact=True).click()
+                expect(width).to_have_value('89')
+                studio.get_by_role('button', name='Redo', exact=True).click()
+                expect(width).to_have_value('19')
+                themed = dict(portable, version=3, adminLogoSize={'width': '88', 'height': '12'})
+                upload.set_input_files({'name':'sized.json','mimeType':'application/json','buffer':json.dumps(themed).encode()})
+                expect(width).to_have_value('88')
+                expect(height).to_have_value('12')
+                expect(img).to_have_css('width', '12px')
+                expect(img).to_have_css('height', '12px')
+                expect(page.locator('#ui_theme_admin_branding_logo_max_width')).to_have_value('88')
+                expect(page.locator('#ui_theme_admin_branding_logo_max_height')).to_have_value('12')
+                with page.expect_download() as exported:
+                    studio.get_by_role('button', name='Export JSON').click()
+                assert json.loads(exported.value.path().read_text()) == themed
+                upload.set_input_files({'name':'legacy.json','mimeType':'application/json','buffer':json.dumps(portable).encode()})
+                expect(width).to_have_value('88')
+                expect(height).to_have_value('12')
                 portable['colors']['unknown'] = 'red'
                 upload.set_input_files({'name':'bad.json','mimeType':'application/json','buffer':json.dumps(portable).encode()})
                 expect(studio.get_by_text('Theme import rejected.', exact=False)).to_be_visible()
@@ -373,7 +412,7 @@ try:
                 expect(page.locator('#del001-studio-boot')).to_have_attribute('data-phase','saving')
                 page.evaluate('window.del001StudioBoot.restore()')
                 expect(native).to_be_visible()
-                assert page.evaluate('nativeSaves') == [{'visible':True,'preset':'nord-red','title':'Imported title'}]
+                assert page.evaluate('nativeSaves') == [{'visible':True,'preset':'nord-red','title':'Imported title','width':'88','height':'12'}]
                 print('PASS: inline Studio, gallery, history, live and full previews, logos, JSON, palette chrome, classic fallback, native save/validation rejection')
             else:
                 expect(page.locator('.del001-preview-trigger')).to_have_count(8)
