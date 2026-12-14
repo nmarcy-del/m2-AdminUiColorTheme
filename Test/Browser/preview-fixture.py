@@ -252,10 +252,10 @@ try:
                 expect(studio.locator('form')).to_have_count(0)
                 if PROTOTYPE:
                     assert page.evaluate('Array.from === window.$A && Array.from(new Set([1,2])).length === 0')
-                    expect(page.locator('#ui_theme_theme_preset option')).to_have_count(53)
+                    expect(page.locator('#ui_theme_theme_preset option')).to_have_count(57)
                     expect(page.locator('#ui_theme_theme_preset')).to_have_value('legacy')
                     gallery = studio.locator('.studio-gallery .studio-palette')
-                    for mode, count in (('Light', 7), ('Dark', 9)):
+                    for mode, count in (('Light', 8), ('Dark', 9)):
                         studio.get_by_role('button', name=mode + ' themes', exact=True).click()
                         expected = {g['family'] for g in CONFIG['presetGroups'].values() if g['mode'] == mode.lower()}
                         assert len(expected) == count
@@ -263,7 +263,7 @@ try:
                         assert set(gallery.locator('span:not(.studio-swatches)').all_text_contents()) == expected
                         expect(studio.locator('.studio-gallery .studio-palette[aria-pressed="true"]')).to_have_count(0)
                         expect(page.locator('#ui_theme_theme_preset')).to_have_value('legacy')
-                    print('PASS: legacy, 53 native options, 7 light and 9 dark families under Prototype Array.from collision')
+                    print('PASS: legacy, 57 native options, 8 light and 9 dark families under Prototype Array.from collision')
                 studio.get_by_role('button', name='Dark themes', exact=True).click()
                 studio.get_by_role('button', name='Atom Dark', exact=True).click()
                 expect(studio.locator('.studio-accents button')).to_have_count(5)
@@ -290,6 +290,22 @@ try:
                 expect(studio.locator('.studio-app')).to_have_css('background-color','rgb(244, 245, 247)')
                 expect(studio.locator('.studio-live .admin-sample')).to_have_css('background-color', 'rgb(245, 245, 245)')
                 expect(studio.locator('th').first).to_have_css('background-color', 'rgb(81, 73, 67)')
+                studio.get_by_role('button', name='Native Extended', exact=True).click()
+                expect(studio.locator('.studio-accents button')).to_have_count(4)
+                for accent, rail, panel in [('Red', '136, 48, 63', '166, 66, 80'), ('Green', '32, 88, 61', '48, 115, 79'),
+                                            ('Blue', '41, 77, 140', '56, 101, 172'), ('Orange', '132, 61, 20', '163, 77, 27')]:
+                    studio.get_by_role('group', name='Accent color').get_by_role('button', name=accent, exact=True).click()
+                    expect(page.locator('#ui_theme_theme_preset')).to_have_value('native-extended-' + accent.lower())
+                    expect(studio.locator('.studio-live .mock-menu')).to_have_css('background-color', f'rgb({rail})')
+                    expect(studio.locator('.studio-live .mock-submenu')).to_have_css('background-color', f'rgb({panel})')
+                    expect(studio.locator('.studio-live .admin-sample')).to_have_css('background-color', 'rgb(245, 245, 245)')
+                    expect(studio.locator('.studio-live th').first).to_have_css('background-color', 'rgb(81, 73, 67)')
+                studio.get_by_role('button', name='Undo', exact=True).click()
+                expect(page.locator('#ui_theme_theme_preset')).to_have_value('native-extended-blue')
+                studio.get_by_role('button', name='Redo', exact=True).click()
+                expect(page.locator('#ui_theme_theme_preset')).to_have_value('native-extended-orange')
+                studio.get_by_role('button', name='Native Magento', exact=True).click()
+                print('PASS: Native Extended gallery, four accents, native surfaces and history')
                 studio.get_by_role('button', name='Dark themes', exact=True).click()
                 studio.get_by_role('button', name='Moonlight II', exact=True).click()
                 expect(page.locator('#ui_theme_theme_preset')).to_have_value('moonlight-ii-blue')

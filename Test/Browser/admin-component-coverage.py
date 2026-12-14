@@ -1,4 +1,4 @@
-"""Computed styles for the 2.0.1 components on synthetic Magento markup."""
+"""Computed styles for themed admin components on synthetic Magento markup."""
 
 import json
 import os
@@ -24,6 +24,25 @@ MARKUP = '''<!doctype html>
 </style>
 <style id="theme"></style>
 <main class="page-content">
+<section class="section-config">
+    <select id="native-multiselect" class="select multiselect admin__control-multiselect" multiple size="3">
+        <option value="one" selected>Selected one</option>
+        <option value="two">Not selected</option>
+        <option value="three" selected>Selected three</option>
+    </select>
+    <select id="disabled-multiselect" class="admin__control-multiselect" multiple disabled size="2">
+        <option selected>Disabled selected</option><option>Disabled unselected</option>
+    </select>
+    <select id="single-select" class="admin__control-select">
+        <option selected>Ordinary selected</option><option>Ordinary unselected</option>
+    </select>
+    <button id="outside">Outside the select</button>
+</section>
+<div class="pagebuilder-stage">
+    <select id="canvas-multiselect" class="admin__control-multiselect" multiple size="2">
+        <option selected>Canvas selected</option><option>Canvas unselected</option>
+    </select>
+</div>
 <section id="customer" class="fieldset-wrapper customer-information">
     <div class="admin__page-section-title"><span class="title">Customer</span></div>
     <address>Synthetic billing address</address>
@@ -125,6 +144,15 @@ CHECKS = [
     ('Existing links', '#ordinary-link', 'color', 'link'),
     ('Existing account dropdown', '.admin__action-dropdown::after', 'border-top-color', 'secondary-button-text'),
     ('Existing pagination', '.selectmenu-toggle::after', 'border-top-color', 'secondary-button-text'),
+    ('Multiselect', '#native-multiselect option[value="one"]', 'background-color', 'grid-selected-background'),
+    ('Multiselect', '#native-multiselect option[value="one"]', 'color', 'grid-text'),
+    ('Multiselect', '#native-multiselect option[value="two"]', 'background-color', 'input-background'),
+    ('Multiselect', '#native-multiselect option[value="two"]', 'color', 'input-text'),
+    ('Multiselect', '#native-multiselect option[value="three"]', 'background-color', 'grid-selected-background'),
+    ('Multiselect', '#disabled-multiselect option:checked', 'background-color', 'grid-selected-background'),
+    ('Multiselect', '#disabled-multiselect option:checked', 'color', 'grid-text'),
+    ('Single select', '#single-select option:checked', 'background-color', 'input-background'),
+    ('Single select', '#single-select option:checked', 'color', 'input-text'),
 ]
 
 
@@ -146,6 +174,10 @@ with sync_playwright() as playwright:
 
     baseline = [computed(selector, prop) for _, selector, prop, _ in CHECKS]
     assert CASES['dark-custom']['tokens']['heading-text'] == '#ffd8a8'
+    assert CASES['dark-custom']['tokens']['grid-selected-background'] == '#512d68'
+    assert CASES['dark-custom']['tokens']['grid-text'] == '#f7d9ff'
+    canvas_baseline = computed('#canvas-multiselect option:checked', 'background-color')
+    canvas_text_baseline = computed('#canvas-multiselect option:checked', 'color')
     for name in ('dark', 'light', 'nord-snow-blue', 'dark-custom'):
         case = CASES[name]
         page.locator('#theme').evaluate('(node, css) => node.textContent = css', case['css'])
@@ -158,8 +190,40 @@ with sync_playwright() as playwright:
         page.locator('.jstree-anchor:first-child').hover()
         assert computed('.jstree-anchor:first-child', 'color') == rgb(case['tokens']['content-text'])
         page.mouse.move(0, 0)
+        # :checked follows the actual live selection, not the initial HTML attribute.
+        select = page.locator('#native-multiselect')
+        select.focus()
+        select.select_option(['two', 'three'])
+        for focused in (True, False):
+            if not focused:
+                page.locator('#outside').focus()
+            assert select.evaluate('(node) => node === document.activeElement') == focused
+            assert select.evaluate('(node) => Array.from(node.selectedOptions, option => option.value)') == ['two', 'three']
+            for value in ('one', 'two', 'three'):
+                option = f'#native-multiselect option[value="{value}"]'
+                selected = value != 'one'
+                actual = computed(option, 'background-color')
+                expected = rgb(case['tokens']['grid-selected-background' if selected else 'input-background'])
+                if focused and selected:
+                    # Chromium may use its native focused listbox highlight.
+                    # It must still distinguish selected from unselected options.
+                    assert actual != rgb(case['tokens']['input-background']), (name, option, actual)
+                else:
+                    assert actual == expected, (name, focused, option, actual, expected)
+                    actual = computed(option, 'color')
+                    expected = rgb(case['tokens']['grid-text' if selected else 'input-text'])
+                    assert actual == expected, (name, focused, option, actual, expected)
+        assert computed('#canvas-multiselect option:checked', 'background-color') == canvas_baseline
+        assert computed('#canvas-multiselect option:checked', 'color') == canvas_text_baseline
+        select.select_option(['one', 'three'])
+        page.locator('#outside').focus()
 
+    for name in ('native-extended-red', 'native-extended-green', 'native-extended-blue', 'native-extended-orange'):
+        page.locator('#theme').evaluate('(node, css) => node.textContent = css', CASES[name]['css'])
+        assert [computed(selector, prop) for _, selector, prop, _ in CHECKS] == baseline, name
+        assert computed('#canvas-multiselect option:checked', 'background-color') == canvas_baseline
+        assert computed('#canvas-multiselect option:checked', 'color') == canvas_text_baseline
     page.locator('#theme').evaluate('(node, css) => node.textContent = css', CASES['native']['css'])
     assert [computed(selector, prop) for _, selector, prop, _ in CHECKS] == baseline
-    print(f'PASS: {len(CHECKS)} computed properties on four themed palettes including custom, and Native')
+    print(f'PASS: {len(CHECKS)} computed properties on four full palettes including custom, four Native Extended variants and Native')
     browser.close()

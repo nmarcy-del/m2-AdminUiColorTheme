@@ -21,6 +21,8 @@ if (in_array('--custom', $argv, true)) {
     $custom = (new Resolver())->resolve([
         Catalog::PRESET_PATH => 'dark',
         'ui_theme/appearance/heading_text' => '#ffd8a8',
+        Catalog::ADMIN['grid-selected-background'] => '#512d68',
+        Catalog::ADMIN['grid-text'] => '#f7d9ff',
     ])['admin'];
     $cases['dark-custom'] = ['tokens' => $custom, 'css' => Stylesheet::admin($custom)];
 }

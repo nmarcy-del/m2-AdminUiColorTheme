@@ -139,7 +139,8 @@ define([], function () {
         var preset = read(config.presetPath, config.preset) || 'legacy',
             groups = config.presetGroups || {},
             asset = kind === 'admin' ? config.defaultAdminLogo : config.defaultLoginLogo;
-        return preset !== 'native' && Object.prototype.hasOwnProperty.call(groups, preset) && asset ? asset : nativeLogo(kind, config);
+        return preset !== 'native' && Object.prototype.hasOwnProperty.call(groups, preset)
+            && !groups[preset].nativeBranding && asset ? asset : nativeLogo(kind, config);
     }
 
     // Studio chrome uses the persisted effective palette, or the selected draft preset's base.

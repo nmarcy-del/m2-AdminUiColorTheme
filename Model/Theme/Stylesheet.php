@@ -920,6 +920,7 @@ final class Stylesheet
         ],
         'grid-selected-background' => [
             'background-color' => [
+                'select.admin__control-multiselect[multiple] option:checked',
                 '.data-grid tbody tr._selected td',
                 '.data-grid tbody tr:nth-child(even)._selected td',
                 '.data-grid tbody tr._selected:hover td',
@@ -935,6 +936,7 @@ final class Stylesheet
         ],
         'grid-text' => [
             'color' => [
+                'select.admin__control-multiselect[multiple] option:checked',
                 '.data-grid tbody td',
                 '.admin__scope-old .grid tr.filter th',
                 '.admin__scope-old .grid tr.filter td',

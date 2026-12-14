@@ -13,6 +13,15 @@ test('portable round trip preserves blank inheritance and literal title',()=>{
     const next=parseDraft(JSON.stringify(make()),source); assert.equal(next.title,'<b>Literal</b>');
     assert.equal(next.colors['page-background'],''); assert.equal(next.preset,'nord-blue'); assert.ok(changed(next,draft));
 });
+test('Native Extended presets round trip with the existing portable schema',()=>{
+    const config=JSON.parse(readFileSync(new URL('../Fixture/preview-config.json', import.meta.url), 'utf8'));
+    const presets=Object.keys(config.bases).map(value=>({value}));
+    for (const color of ['red','green','blue','orange']) {
+        const preset='native-extended-'+color;
+        const next={...source,presets,preset};
+        assert.deepEqual(parseDraft(serialize(draftOf(next)),{...source,presets}),draftOf(next));
+    }
+});
 test('rejects unsupported versions, unknown keys, missing fields, noncolors and invalid titles',()=>{
     const cases=[{...make(),version:3},{...make(),version:2,titleAlignment:'center;display:none'},{...make(),logo:'url'},{...make(),preset:'unknown'},
         {...make(),title:'a\u0000b'},{...make(),title:'x'.repeat(121)}, {...make(),colors:{}},

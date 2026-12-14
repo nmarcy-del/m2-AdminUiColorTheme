@@ -11,8 +11,8 @@ class LogoTest extends TestCase
     public function testBundledLogosAreFixedAssetsForExplicitPalettesOnly(): void
     {
         foreach (Catalog::PRESETS as $preset) {
-            self::assertSame($preset === 'native' ? null : Logo::DEFAULT_ADMIN, Logo::defaultAsset($preset, false));
-            self::assertSame($preset === 'native' ? null : Logo::DEFAULT_LOGIN, Logo::defaultAsset($preset, true));
+            self::assertSame(in_array($preset, ['native', ...Catalog::NATIVE_EXTENDED_PRESETS], true) ? null : Logo::DEFAULT_ADMIN, Logo::defaultAsset($preset, false));
+            self::assertSame(in_array($preset, ['native', ...Catalog::NATIVE_EXTENDED_PRESETS], true) ? null : Logo::DEFAULT_LOGIN, Logo::defaultAsset($preset, true));
         }
         foreach ([null, '', 'legacy', 'invalid', '../logo.png', []] as $preset) {
             self::assertNull(Logo::defaultAsset($preset, false));
