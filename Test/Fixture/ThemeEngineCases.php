@@ -101,7 +101,7 @@ final class ThemeEngineCases
                     }
                 }
             },
-            'all explicit themes supply complete admin and sign-in palettes with readable role pairs' => static function (callable $same): void {
+            'all full themes supply complete admin and sign-in palettes with readable role pairs' => static function (callable $same): void {
                 $luminance = static function (string $hex): float {
                     $rgb = array_map(static function (string $channel): float {
                         $v = hexdec($channel) / 255;
@@ -130,7 +130,7 @@ final class ThemeEngineCases
                 ];
                 $count = 0;
                 foreach (Catalog::PRESETS as $name) {
-                    if ($name === 'native') { continue; }
+                    if ($name === 'native' || in_array($name, Catalog::NATIVE_EXTENDED_PRESETS, true)) { continue; }
                     ++$count;
                     $admin = Catalog::palette($name);
                     $login = Catalog::loginPalette($name);
@@ -144,9 +144,57 @@ final class ThemeEngineCases
                         $same(true, $ratio >= 4.5);
                     }
                 }
-                $same(count(Catalog::PRESETS) - 1, $count);
-                $same(52, count(Catalog::presetGroups()));
+                $same(count(Catalog::PRESETS) - 1 - count(Catalog::NATIVE_EXTENDED_PRESETS), $count);
+                $same(56, count(Catalog::presetGroups()));
                 $same([], array_diff(Catalog::PRESETS, array_keys(Catalog::presetGroups())));
+            },
+            'Native Extended changes only environment navigation and primary action colors' => static function (callable $same) use ($resolver, $preset): void {
+                $roles = ['button-background', 'button-hover-background', 'button-text',
+                    'menu-background', 'menu-active-background', 'menu-text', 'menu-active-text'];
+                sort($roles);
+                $rails = [];
+                foreach (['red', 'green', 'blue', 'orange'] as $color) {
+                    $name = 'native-extended-' . $color;
+                    $r = $resolver->resolve([$preset => $name]);
+                    $same($name, $r['preset']);
+                    $same('preset', $r['source']);
+                    $actual = array_keys($r['admin']);
+                    sort($actual);
+                    $same($roles, $actual);
+                    $same([], $r['login']);
+                    $same('', Stylesheet::login($r['login']));
+                    $same([], Catalog::palette($name, true));
+                    $same(['mode' => 'light', 'family' => 'Native Extended',
+                        'accent' => ucfirst($color), 'nativeBranding' => true], Catalog::presetGroups()[$name]);
+                    $full = Catalog::palette($color);
+                    foreach (['menu-background', 'menu-active-background', 'menu-text', 'menu-active-text'] as $role) {
+                        $same($full[$role], $r['admin'][$role]);
+                    }
+                    $same($r['admin']['menu-background'], $r['admin']['button-hover-background']);
+                    $same($r['admin']['menu-active-background'], $r['admin']['button-background']);
+                    $same('#ffffff', $r['admin']['button-text']);
+                    $same($full['menu-text'], $r['admin']['button-text']);
+                    $same($full['menu-active-text'], $r['admin']['button-text']);
+                    $rails[] = $r['admin']['menu-background'];
+                    $css = Stylesheet::admin($r['admin']);
+                    foreach (['.admin__menu', '.action-primary'] as $selector) {
+                        $same(true, str_contains($css, $selector));
+                    }
+                    foreach (['.data-grid', '.admin__control-text', '.admin__control-multiselect',
+                        '--del001-page-background:', '--del001-surface-background:', '--del001-login-'] as $selector) {
+                        $same(false, str_contains($css, $selector));
+                    }
+                    $overridden = $resolver->resolve([$preset => $name,
+                        Catalog::ADMIN['menu-background'] => '#123456',
+                        Catalog::ADMIN['button-background'] => '#234567',
+                        Catalog::ADMIN['input-background'] => '#345678',
+                        Catalog::LOGIN['login-background'] => '#456789']);
+                    $same('#123456', $overridden['admin']['menu-background']);
+                    $same('#234567', $overridden['admin']['button-background']);
+                    $same('#345678', $overridden['admin']['input-background']);
+                    $same(['login-background' => '#456789'], $overridden['login']);
+                }
+                $same(4, count(array_unique($rails)));
             },
             'environment menu accents are independent of family and preserve overrides' => static function (callable $same) use ($resolver, $preset): void {
                 $keys = array_flip(['menu-background', 'menu-active-background', 'menu-text', 'menu-active-text']);

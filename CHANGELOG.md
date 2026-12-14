@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.2]
+
+### Added
+
+- Native Extended theme family with Red, Green, Blue and Orange environment accents. Color the sidebar, active navigation, flyout and primary buttons while retaining native Magento defaults for the rest of the interface and sign-in. Independent color and branding overrides remain available.
+
+### Fixed
+
+- Restore visible selected options in native Magento administration multiselects, including after focus is lost. Selected options reuse the existing grid selection background and text colors; unselected options retain the input colors. Native styling remains unchanged without theme overrides.
+- Add regression coverage for live selection changes, disabled multiselects, single selects, custom colors and Page Builder isolation.
+
 ## [2.0.1]
 
 ### Added

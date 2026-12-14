@@ -14,10 +14,11 @@ final class Logo
     public const DEFAULT_ADMIN = 'Del001_AdminUiColorSwap::images/default/admin-logo.png';
     public const DEFAULT_LOGIN = 'Del001_AdminUiColorSwap::images/default/login-logo.png';
 
-    /** Default branding for explicit module palettes; native and legacy stay unbranded. */
+    /** Default branding for full module palettes; native, Native Extended and legacy keep native logos. */
     public static function defaultAsset($preset, bool $login): ?string
     {
-        if ($preset === 'native' || !is_string($preset) || !in_array($preset, Catalog::PRESETS, true)) {
+        if ($preset === 'native' || !is_string($preset) || !in_array($preset, Catalog::PRESETS, true)
+            || in_array($preset, Catalog::NATIVE_EXTENDED_PRESETS, true)) {
             return null;
         }
         return $login ? self::DEFAULT_LOGIN : self::DEFAULT_ADMIN;
