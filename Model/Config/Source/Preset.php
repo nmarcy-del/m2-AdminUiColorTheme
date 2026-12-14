@@ -14,6 +14,10 @@ class Preset implements OptionSourceInterface
         $labels = [
             Catalog::LEGACY => __('Existing configuration'),
             'native' => __('Native Magento'),
+            'native-extended-red' => __('Native Extended - Red'),
+            'native-extended-green' => __('Native Extended - Green'),
+            'native-extended-blue' => __('Native Extended - Blue'),
+            'native-extended-orange' => __('Native Extended - Orange'),
             'light' => __('Light'), 'dark' => __('Dark'),
             'dark-red' => __('Dark - Red'), 'dark-green' => __('Dark - Green'),
             'red' => __('Red'), 'blue' => __('Blue'),

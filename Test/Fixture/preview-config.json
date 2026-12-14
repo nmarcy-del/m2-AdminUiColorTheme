@@ -12,6 +12,42 @@
             "button-text": "#fff"
         },
         "native": [],
+        "native-extended-red": {
+            "button-background": "#a64250",
+            "button-hover-background": "#88303f",
+            "button-text": "#ffffff",
+            "menu-background": "#88303f",
+            "menu-active-background": "#a64250",
+            "menu-text": "#ffffff",
+            "menu-active-text": "#ffffff"
+        },
+        "native-extended-green": {
+            "button-background": "#30734f",
+            "button-hover-background": "#20583d",
+            "button-text": "#ffffff",
+            "menu-background": "#20583d",
+            "menu-active-background": "#30734f",
+            "menu-text": "#ffffff",
+            "menu-active-text": "#ffffff"
+        },
+        "native-extended-blue": {
+            "button-background": "#3865ac",
+            "button-hover-background": "#294d8c",
+            "button-text": "#ffffff",
+            "menu-background": "#294d8c",
+            "menu-active-background": "#3865ac",
+            "menu-text": "#ffffff",
+            "menu-active-text": "#ffffff"
+        },
+        "native-extended-orange": {
+            "button-background": "#a34d1b",
+            "button-hover-background": "#843d14",
+            "button-text": "#ffffff",
+            "menu-background": "#843d14",
+            "menu-active-background": "#a34d1b",
+            "menu-text": "#ffffff",
+            "menu-active-text": "#ffffff"
+        },
         "light": {
             "page-background": "#f1f5f9",
             "surface-background": "#ffffff",
@@ -1852,6 +1888,10 @@
     "loginBases": {
         "legacy": [],
         "native": [],
+        "native-extended-red": [],
+        "native-extended-green": [],
+        "native-extended-blue": [],
+        "native-extended-orange": [],
         "light": {
             "login-background": "#f1f5f9",
             "login-panel-background": "#ffffff",
@@ -2643,6 +2683,30 @@
             "mode": "dark",
             "family": "Core Dark",
             "accent": "Green"
+        },
+        "native-extended-red": {
+            "mode": "light",
+            "family": "Native Extended",
+            "accent": "Red",
+            "nativeBranding": true
+        },
+        "native-extended-green": {
+            "mode": "light",
+            "family": "Native Extended",
+            "accent": "Green",
+            "nativeBranding": true
+        },
+        "native-extended-blue": {
+            "mode": "light",
+            "family": "Native Extended",
+            "accent": "Blue",
+            "nativeBranding": true
+        },
+        "native-extended-orange": {
+            "mode": "light",
+            "family": "Native Extended",
+            "accent": "Orange",
+            "nativeBranding": true
         },
         "red": {
             "mode": "light",

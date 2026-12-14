@@ -22,8 +22,8 @@ $expect = static function ($actual, $expected, string $label) use (&$checks): vo
 $expect(Catalog::presetGroups()['green'], ['mode' => 'light', 'family' => 'Core Light', 'accent' => 'Green'], 'default preset metadata');
 $expect((new Resolver())->resolve([Catalog::PRESET_PATH => 'green'])['preset'], 'green', 'default preset resolves');
 foreach (Catalog::PRESETS as $preset) {
-    $expect(Logo::defaultAsset($preset, false), $preset === 'native' ? null : Logo::DEFAULT_ADMIN, 'admin ' . $preset);
-    $expect(Logo::defaultAsset($preset, true), $preset === 'native' ? null : Logo::DEFAULT_LOGIN, 'login ' . $preset);
+    $expect(Logo::defaultAsset($preset, false), in_array($preset, ['native', ...Catalog::NATIVE_EXTENDED_PRESETS], true) ? null : Logo::DEFAULT_ADMIN, 'admin ' . $preset);
+    $expect(Logo::defaultAsset($preset, true), in_array($preset, ['native', ...Catalog::NATIVE_EXTENDED_PRESETS], true) ? null : Logo::DEFAULT_LOGIN, 'login ' . $preset);
 }
 foreach ([null, '', Catalog::LEGACY, 'unknown', '../file.png', []] as $preset) {
     $expect(Logo::defaultAsset($preset, false), null, 'invalid admin preset');

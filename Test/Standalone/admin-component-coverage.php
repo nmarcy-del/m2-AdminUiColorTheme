@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Regression checks for the admin components themed in 2.0.1 (UI-01 to UI-16): each selector must stay
+// Regression checks for themed admin components: each selector must stay
 // attached to its token, and every explicit palette must emit it.
 
 use Del001\AdminUiColorSwap\Model\Theme\Catalog;
@@ -42,6 +42,8 @@ $expected = [
     'Sticky grid caps' => ['surface-background', 'background-color', '.data-grid-cap-left'],
     'Grid icon buttons' => ['secondary-button-background', 'background-color', '.data-grid td > button.action.edit'],
     'Grid icon glyphs' => ['secondary-button-text', 'color', '.data-grid td > button.action.delete::before'],
+    'Multiselect selected background' => ['grid-selected-background', 'background-color', 'select.admin__control-multiselect[multiple] option:checked'],
+    'Multiselect selected text' => ['grid-text', 'color', 'select.admin__control-multiselect[multiple] option:checked'],
 ];
 
 $rules = Stylesheet::adminRules();
@@ -52,17 +54,33 @@ foreach ($expected as $label => [$token, $property, $selector]) {
     }
 }
 foreach (Catalog::PRESETS as $preset) {
-    if ($preset === 'native') {
+    if ($preset === 'native' || in_array($preset, Catalog::NATIVE_EXTENDED_PRESETS, true)) {
         continue;
     }
     $css = Stylesheet::admin(Catalog::palette($preset));
     if (substr_count($css, '{') !== substr_count($css, '}')) {
         $failures[] = "$preset: unbalanced braces";
     }
-    foreach (['.sticky-header', '.admin__addon-prefix', '.rule-param .label'] as $selector) {
+    foreach (['.sticky-header', '.admin__addon-prefix', '.rule-param .label',
+        'select.admin__control-multiselect[multiple] option:checked'] as $selector) {
         if (strpos($css, $selector) === false) {
             $failures[] = "$preset: $selector not emitted";
         }
+    }
+}
+
+$multiselect = 'select.admin__control-multiselect[multiple] option:checked';
+if (Stylesheet::admin(Catalog::palette('native')) !== '') {
+    $failures[] = 'Native mode must not emit theme rules';
+}
+foreach (Catalog::NATIVE_EXTENDED_PRESETS as $preset) {
+    if (strpos(Stylesheet::admin(Catalog::palette($preset)), $multiselect) !== false) {
+        $failures[] = "$preset: native multiselect must remain unthemed";
+    }
+}
+foreach (['red', 'blue', 'orange', 'green'] as $preset) {
+    if (strpos(Stylesheet::admin(Catalog::palette($preset, true)), $multiselect) !== false) {
+        $failures[] = "$preset: historical palette must not gain a multiselect selection rule";
     }
 }
 
@@ -84,5 +102,5 @@ if ($failures) {
 fwrite(STDOUT, sprintf(
     "admin component coverage: %d checks, %d palettes OK\n",
     count($expected),
-    count(Catalog::PRESETS) - 1
+    count(Catalog::PRESETS) - 1 - count(Catalog::NATIVE_EXTENDED_PRESETS)
 ));

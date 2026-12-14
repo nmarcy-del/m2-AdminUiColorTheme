@@ -15,6 +15,8 @@ cases = json.loads(Path(fixture).read_text() if fixture else subprocess.check_ou
     ['php', str(ROOT / 'Test/Standalone/admin-style-fixture.php')], text=True))
 markup = '''<!doctype html><style>
 body { color:#41362f; background:white; }
+.action-primary {background:#eb5202;color:white;border:1px solid #eb5202;}
+.action-primary:hover,.action-primary:focus {background:#ba4000;border-color:#ba4000;}
 .menu-wrapper,.menu-wrapper .logo,.admin__menu,.admin__menu .level-0 > .submenu {background:#41362f;color:white;}
 .admin__menu .level-0 > a {color:#fff;display:block;}
 .admin__menu .level-0 > a::before {content:'icon';color:#41362f;}
@@ -72,7 +74,7 @@ body { color:#41362f; background:white; }
 <div class="admin__collapsible-block-wrapper"><div class="fieldset-wrapper-title"><a href="#" class="title" id="accordion"><span id="accordion-text">Content</span></a></div><div class="admin__field-control"><label id="switch" class="admin__actions-switch-label">Enabled</label></div></div><div class="categories-side-col"><div class="x-tree-node"><div class="x-tree-selected"><a href="#"><span id="category">Default Category</span></a></div></div></div><div class="dashboard-container"><div class="dashboard-item-content"><div id="dash-empty" class="empty-text">No records</div><table class="dashboard-data admin__table-primary"><tbody><tr><td id="dash-legacy">Order</td></tr></tbody></table></div><div class="ui-tabs" id="tabs-wrap"></div></div>
 <div class="page-header"><div class="search-global"><button class="search-global-action" id="global-search">Search</button></div></div>
 <div class="admin__data-grid-header"><div class="data-grid-search-control-wrap"><input class="admin__control-text data-grid-search-control"><button class="action-submit" id="grid-search">Search</button></div><div class="selectmenu" id="size-menu"><div class="selectmenu-value"><input type="text" id="size-input" value="20"></div><button class="selectmenu-toggle" id="size-toggle">Select</button><div class="selectmenu-items" id="size-items"><button class="selectmenu-item-action" id="size-option">20</button></div></div><div class="action-select-wrap"><button class="action-select" id="mass-action">Actions</button><ul class="action-menu"><li><span id="mass-item" class="action-menu-item">Delete</span></li></ul></div></div>
-<div class="page-actions"><a class="action-back" id="back" href="#">Back</a><button class="action-delete" id="delete">Delete Page</button></div>
+<div class="page-actions"><button class="action-primary" id="save-primary">Save</button><a class="action-back" id="back" href="#">Back</a><button class="action-delete" id="delete">Delete Page</button></div>
 <div class="pagebuilder-stage-wrapper"><div class="admin__field pagebuilder-header" id="pb-header"><span class="template-buttons"><button id="pb-template">Apply Template</button></span></div><div class="pagebuilder-panel" id="pb-panel"><div class="search-content-types"><input id="pb-search"></div><div class="menu-section-title"><h4 id="pb-title">Elements</h4></div><ul><li class="pagebuilder-draggable-content-type"><a id="pb-draggable" href="#"><span>HTML</span></a></li></ul></div><div class="pagebuilder-stage" id="pb-stage"><div class="pagebuilder-canvas active" id="pb-canvas"><div class="pagebuilder-content-type pagebuilder-html"><div class="placeholder-html-code" id="pb-code">&lt;h1&gt;HTML&lt;/h1&gt;</div><div class="placeholder-html-empty" id="pb-empty">Enter HTML</div><div class="pagebuilder-options" id="pb-options"><div class="pagebuilder-options-wrapper"><ul class="pagebuilder-options-links"><li class="pagebuilder-options-link"><div class="option-title" id="pb-title-native">HTML Code</div><a href="#" id="pb-option"><i id="pb-icon" class="icon-admin-pagebuilder-systems"></i>Edit</a></li></ul></div></div></div><div data-content-type="row"><div data-content-type="html" id="authored" style="background-color:#ffddaa;color:#123456"><a href="#" id="authored-link" style="color:#005500">Shop link</a><button class="action-primary" id="authored-button" style="background-color:#aa2288;color:#fff">Shop button</button><select class="admin__control-select" id="authored-select" style="appearance:none;background-image:linear-gradient(white,black)"><option>Shop option</option></select></div></div><div id="pb-inherited">Unstyled storefront text</div></div></div></div>
 <div class="page-header"><label id="real-global-search" class="search-global-label" for="search-global"></label><input id="search-global"></div>
 <div class="admin__data-grid-pager-wrap"><div class="selectmenu" id="real-size-menu"><div class="selectmenu-value"><input id="real-size-input" type="text" value="20"></div><button class="selectmenu-toggle" id="real-size-toggle" type="button" aria-labelledby="per-page-text select-button-text"><span id="select-button-text">Select</span></button><div class="selectmenu-items" id="real-size-items"><ul><li><div class="selectmenu-item"><button class="selectmenu-item-action" id="real-size-option">20</button></div></li></ul></div></div></div>
@@ -169,9 +171,37 @@ with sync_playwright() as p:
     native_layout = read_layout()
     layout_count = 0
     assert cases['native']['css'] == ''
+    read_checks = lambda: page.evaluate('''checks=>checks.map(([id,property,token,pseudo])=>getComputedStyle(document.getElementById(id),pseudo||null)[property])''', checks)
+    native_checks = read_checks()
+    extended_count = 0
+    for name in ('native-extended-red', 'native-extended-green', 'native-extended-blue', 'native-extended-orange'):
+        case = cases[name]
+        tokens = case['tokens']
+        page.locator('#theme').evaluate('(el,css)=>el.textContent=css', case['css'])
+        for check, got, original in zip(checks, read_checks(), native_checks):
+            want = rgb(tokens[check[2]]) if check[2] in tokens else original
+            assert got == want, (name, check, got, want)
+            extended_count += 1
+        primary = page.locator('#save-primary')
+        read_primary = lambda: primary.evaluate('(e)=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).borderTopColor,getComputedStyle(e).color]')
+        assert read_primary() == [rgb(tokens['button-background'])]*2 + [rgb(tokens['button-text'])]
+        primary.hover()
+        assert read_primary() == [rgb(tokens['button-hover-background'])]*2 + [rgb(tokens['button-text'])]
+        page.mouse.move(1190, 990)
+        primary.focus()
+        assert read_primary() == [rgb(tokens['button-hover-background'])]*2 + [rgb(tokens['button-text'])]
+        primary.evaluate('(e)=>e.blur()')
+        assert read_authored() == native_authored
+        assert read_layout() == native_layout
+        page.evaluate("document.body.className='page-layout-admin-login'")
+        assert read_checks() == native_checks
+        page.evaluate("document.body.className=''")
+    print(f'PASS: Native Extended four accents, {extended_count} computed properties; primary normal/hover/focus, untouched grids, controls, layout, canvas and login scope')
     count = 0
+    full_count = 0
     for name, case in cases.items():
-        if name == 'native': continue
+        if name == 'native' or name.startswith('native-extended-'): continue
+        full_count += 1
         page.locator('#theme').evaluate('(el,css)=>el.textContent=css', case['css'])
         actual = page.evaluate('''checks=>checks.map(([id,property,token,pseudo])=>getComputedStyle(document.getElementById(id),pseudo||null)[property])''', checks)
         for check, got in zip(checks, actual):
@@ -217,4 +247,4 @@ with sync_playwright() as p:
     assert read_authored() == native_authored
     assert read_layout() == native_layout, 'native spacing changed'
     browser.close()
-    print(f'PASS: {count} computed style checks, {len(cases)-1} explicit palettes, submenu hover, editor chrome, native canvas isolation, login isolation and native reset; {layout_count} layout checks; {len(authored_checks)*(len(cases)-1)} canvas property comparisons')
+    print(f'PASS: {count} computed style checks, {full_count} full palettes, submenu hover, editor chrome, native canvas isolation, login isolation and native reset; {layout_count} layout checks; {len(authored_checks)*full_count} canvas property comparisons')

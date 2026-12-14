@@ -79,8 +79,13 @@ final class Catalog
         'ui_theme/custom_theme/secondary_font_color' => ['#fff', ['button-text']],
     ];
 
+    public const NATIVE_EXTENDED_PRESETS = [
+        'native-extended-red', 'native-extended-green', 'native-extended-blue', 'native-extended-orange',
+    ];
+
     public const PRESETS = [
-        'native', 'light', 'dark', 'red', 'blue', 'orange', 'green', 'dark-red', 'dark-green',
+        'native', ...self::NATIVE_EXTENDED_PRESETS,
+        'light', 'dark', 'red', 'blue', 'orange', 'green', 'dark-red', 'dark-green',
         'atom-dark-red', 'atom-dark-green', 'atom-dark-blue', 'atom-dark-purple', 'atom-dark-orange',
         'nord-red', 'nord-green', 'nord-blue', 'nord-yellow', 'nord-frost',
         'carbon-red', 'carbon-green', 'carbon-blue',
@@ -100,7 +105,8 @@ final class Catalog
     public static function palette(string $preset, bool $legacy = false): array
     {
         $palette = self::basePalette($preset, $legacy);
-        if ($legacy || !$palette) { return $palette; }
+        $nativeExtended = in_array($preset, self::NATIVE_EXTENDED_PRESETS, true);
+        if ($legacy || (!$palette && !$nativeExtended)) { return $palette; }
 
         // Two shades of the same hue, both readable with white text. Keep the
         // existing public preset IDs and config paths (including menu overrides).
@@ -116,6 +122,13 @@ final class Catalog
         ];
         $accent = self::presetGroups()[$preset]['accent'] ?? 'Default';
         [$rail, $panel] = $navigation[$accent] ?? $navigation['Default'];
+        if ($nativeExtended) {
+            // Environment accents only: leave all other Magento component roles unset.
+            $palette = [
+                'button-background' => $panel, 'button-hover-background' => $rail,
+                'button-text' => '#ffffff',
+            ];
+        }
         return array_replace($palette, [
             'menu-background' => $rail, 'menu-active-background' => $panel,
             'menu-text' => '#ffffff', 'menu-active-text' => '#ffffff',
@@ -294,6 +307,13 @@ final class Catalog
             'dark-red' => ['mode' => 'dark', 'family' => 'Core Dark', 'accent' => 'Red'],
             'dark-green' => ['mode' => 'dark', 'family' => 'Core Dark', 'accent' => 'Green'],
         ];
+        foreach (self::NATIVE_EXTENDED_PRESETS as $preset) {
+            $groups[$preset] = [
+                'mode' => 'light', 'family' => 'Native Extended',
+                'accent' => ucfirst(substr($preset, strlen('native-extended-'))),
+                'nativeBranding' => true,
+            ];
+        }
         foreach (['red', 'blue', 'orange', 'green'] as $color) {
             $groups[$color] = ['mode' => 'light', 'family' => 'Core Light', 'accent' => ucfirst($color)];
         }
@@ -324,11 +344,11 @@ final class Catalog
         return $groups;
     }
 
-    /** Explicit V2 presets supply a complete sign-in palette, independent overrides stay possible. */
+    /** Full V2 presets supply sign-in colors; Native and Native Extended leave them unset. */
     public static function loginPalette(string $preset): array
     {
         $admin = self::palette($preset);
-        if (!$admin) { return []; }
+        if (!$admin || in_array($preset, self::NATIVE_EXTENDED_PRESETS, true)) { return []; }
         $roles = [
             'login-background' => 'page-background', 'login-panel-background' => 'surface-background',
             'login-text' => 'content-text', 'login-border' => 'border',
