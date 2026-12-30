@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 // Keeps i18n/fr_FR.csv complete and the phrases translated through variables visible to Magento.
 $root = dirname(__DIR__, 2);
-// Left to the Magento language pack: a module translation would change them across the whole admin.
+// Left to the Magento language pack: translations are global, so the module's would show on native screens too.
 $core = ['Are you sure you want to continue?', 'Bestsellers', 'Cancel', 'Catalog', 'Close', 'Confirm', 'Customer',
     'Dashboard', 'Enabled', 'Filters', 'Forgot your password?', 'Invoices', 'Most Viewed Products', 'New Customers',
-    'Orders', 'Password', 'Revenue', 'Sales', 'Save', 'Search by keyword', 'Selected', 'Shipments', 'Sign in', 'State',
+    'Normal', 'Orders', 'Password', 'Revenue', 'Sales', 'Save', 'Search by keyword', 'Selected', 'Shipments', 'Sign in', 'State',
     'Status', 'Stores', 'System', 'Total', 'Username'];
 $find = static function (string $pattern, string ...$files) use ($root): array {
     $found = [];
