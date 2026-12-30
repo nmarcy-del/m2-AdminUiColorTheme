@@ -243,6 +243,28 @@ try:
                 page.get_by_role('button', name='Return to Theme Studio').click()
                 expect(page.locator('#del001-studio-inline .studio-app')).to_be_visible()
                 print('PASS: late Studio never replaces a native form in use')
+                title = '#ui_theme_login_branding_title'
+                # No pointer or key event reaches the form in any of these cases.
+                for name, action in {
+                    'focus': lambda t: t.locator(title).focus(),
+                    'input': lambda t: t.locator(title).evaluate("e => { e.value = 'Dropped'; e.dispatchEvent(new Event('input', {bubbles: true})); }"),
+                    'change': lambda t: t.locator('#ui_theme_theme_preset').select_option('dark'),
+                }.items():
+                    tab = browser.new_page()
+                    tab.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='domcontentloaded')
+                    expect(tab.locator('#config-edit-form')).to_be_visible(timeout=15000)
+                    action(tab)
+                    back = tab.get_by_role('button', name='Return to Theme Studio')
+                    expect(back).to_be_visible(timeout=5000)
+                    expect(tab.locator('#config-edit-form')).to_be_visible()
+                    if name == 'focus':
+                        expect(tab.locator(title)).to_be_focused()
+                    if name == 'input':
+                        expect(tab.locator(title)).to_have_value('Dropped')
+                    back.click()
+                    expect(tab.locator('#del001-studio-inline .studio-app')).to_be_visible()
+                    tab.close()
+                    print(f'PASS: late Studio respects {name} inside the native form')
             elif INLINE_FAILURE:
                 expect(page.locator('#config-edit-form')).to_be_visible()
                 expect(page.locator('#save')).to_be_visible()

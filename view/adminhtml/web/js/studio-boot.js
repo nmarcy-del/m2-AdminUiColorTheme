@@ -1,7 +1,8 @@
 /* Early, non-AMD boot guard. Only pages with the server-rendered marker can be masked. */
 (function () {
     'use strict';
-    var html = document.documentElement, timer, phase = 'loading', touched = false;
+    var html = document.documentElement, timer, phase = 'loading', touched = false,
+        interactions = ['pointerdown', 'keydown', 'input', 'change'];
     if (window.del001StudioBoot || document.getElementById('del001-preview-host')) { return; }
     function marker() { return document.getElementById('del001-studio-boot'); }
     function updateInk() {
@@ -25,8 +26,21 @@
             el.dataset.ink = (bg + 0.05) / 0.05 >= 1.05 / (bg + 0.05) ? 'dark' : 'light';
         }
     }
+    function inForm(target) {
+        var form = document.getElementById('config-edit-form');
+        return !!form && form.contains(target);
+    }
+    function watch(on) {
+        interactions.forEach(function (type) {
+            document[on ? 'addEventListener' : 'removeEventListener'](type, touch, true);
+        });
+    }
+    function touch(event) {
+        if (inForm(event.target)) { touched = true; watch(false); }
+    }
     function set(next) {
         window.clearTimeout(timer);
+        watch(next === 'late');
         phase = next;
         var el = marker();
         if (el) { el.dataset.phase = next; }
@@ -37,16 +51,13 @@
         // Slow is not broken: cold static files can take longer than this. Reveal the native form,
         // and let a late Studio take over unless the administrator has started using that form.
         set('late');
-        ['pointerdown', 'keydown'].forEach(function (type) {
-            document.addEventListener(type, function (event) {
-                if (event.target.closest('#config-edit-form')) { touched = true; }
-            }, true);
-        });
         document.dispatchEvent(new Event('del001:studio-timeout'));
     }
     window.del001StudioBoot = {
         late: function () { return phase === 'late'; },
-        touched: function () { return touched; },
+        // Drops and assistive tools may edit a field without any pointer or key event; focus may
+        // have entered the form from outside it.
+        touched: function () { return touched || (phase === 'late' && inForm(document.activeElement)); },
         finish: function () { if (phase === 'loading' || phase === 'late') { set('idle'); } },
         fail: function () { set('failed'); },
         saving: function () {

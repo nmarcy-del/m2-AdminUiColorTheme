@@ -207,6 +207,12 @@ normal display transition is 240 ms and respects reduced motion. A failed or
 missing asset, a 12-second startup watchdog or unavailable JavaScript leaves
 the native form usable. After a timeout, a late Studio takes over only if the
 native form has not been used; otherwise it offers Return to Theme Studio.
+"Used" means a pointer, key, `input` or `change` event inside the form since the
+timeout, or focus still inside it when the Studio is ready. The listeners exist
+only between the timeout and the first use or the end of the start. Values set
+by Magento components through jQuery `trigger()` send no native event, so they
+do not block the Studio; they are not lost either, because the Studio reads the
+current native fields when it opens.
 The branded overlay observes native `formdata` during a Studio-initiated save;
 it does not submit, serialize or rewrite the form itself. Native validation
 refusals show Classic settings. A 20-second save watchdog and back/forward
