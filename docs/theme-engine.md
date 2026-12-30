@@ -28,7 +28,7 @@ The V2 module is a Magento-native administration extension, not a replacement ad
 
 The compiled `view/adminhtml/web/js/studio.js` and `theme-studio/package-lock.json` are shipped. Build from the module root with `(cd theme-studio && npm ci && npm run build)` when changing Studio source; no Node runtime is required for installation. Keep the generated AMD bundle aligned with its sources. Test the PHP engine, JS/TS drafts and browser fixtures as described in the [README](../README.md).
 
-The normal Magento installation and upgrade process enables Core before/with Color and applies the data patch through `setup:upgrade`. Since 3.0.0, Color adds one nullable column, `admin_user.del001_theme_preset`, and one POST endpoint, `del001_theme/personal/save`, which writes only the signed-in user's allowlisted palette. Use a pre-upgrade backup to roll back; do not indiscriminately delete historical configuration or media. The separate Core menu permission is for discoverability, not a substitute for Color's native section ACL.
+The normal Magento installation and upgrade process enables Core before/with Color and applies the data patch through `setup:upgrade`. Since 3.0.0, Color adds one nullable column, `admin_user.del001_theme_preset`, and one POST endpoint, `del001_theme/personal/save`, which writes only the signed-in user's allowlisted palette. The `DenyPersonalThemeByDefault` patch adds a refusal row for restricted roles that have no rule for the new permission; it never changes an existing rule. Use a pre-upgrade backup to roll back; do not indiscriminately delete historical configuration or media. The separate Core menu permission is for discoverability, not a substitute for Color's native section ACL.
 
 ## Engine contract and implementation notes
 

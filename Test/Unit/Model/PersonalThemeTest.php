@@ -60,8 +60,7 @@ class PersonalThemeTest extends TestCase
 
     private function theme(?User $user, bool $allowed = true, array &$updates = []): PersonalTheme
     {
-        $session = $this->getMockBuilder(Session::class)->disableOriginalConstructor()
-            ->onlyMethods(['__call'])->getMock();
+        $session = $this->createStub(Session::class);
         $session->method('__call')->willReturn($user);
         $authorization = $this->createStub(AuthorizationInterface::class);
         $authorization->method('isAllowed')->willReturn($allowed);
