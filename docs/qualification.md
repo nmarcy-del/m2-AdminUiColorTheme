@@ -1,8 +1,29 @@
 # Admin UI Color Swap - qualification report
 
-## Version 3.0.0 - pre-review checks, not a release qualification
+## Version 3.0.0 - release candidate qualification
 
-Run on 2026-12-30 by the development agent on disposable copies of the four labs. Independent review and the maintainer's acceptance are still pending, so 3.0.0 compatibility, Magento 2.4.9 included, is not yet established.
+Run on 2026-12-30 by the development agent on disposable, fresh Magento Open Source installations. The maintainer's release decision is still pending.
+
+| Magento Open Source | PHP | Composer: new, from 1.0.8, from 2.0.2 | PHPUnit | DI, static content (en_US, fr_FR), production mode | Browser acceptance |
+| --- | --- | --- | --- | --- | --- |
+| 2.4.6 | 8.1.34 | Pass | 26 tests, 5,921 assertions | Pass | Smoke |
+| 2.4.6 | 8.2.35 | Pass | 26 tests, 5,921 assertions | Pass | Reduced |
+| 2.4.7 | 8.3.36 | Pass | 26 tests, 5,921 assertions | Pass | Reduced |
+| 2.4.8 | 8.4.27 | Pass | 26 tests, 5,921 assertions | Pass | Full |
+| 2.4.9 | 8.5.12 | Pass | 26 tests, 5,921 assertions | Pass | Full |
+
+- **Protections:** Google 2FA, URL secret keys and an enforced admin CSP, with no added source, were active during the browser scenarios.
+- **Composer:** the module was required at commit `142e40f` from its Git repository, with full dependency resolution; Magento packages came from the public Mage-OS mirror. Each `setup:upgrade` ran twice and the second run changed nothing. V1 colors, V2 overrides and the sign-in title were kept, and third-party packages were unchanged. The stable package on Packagist cannot be tested before publication.
+- **Later change:** the dark-palette readability fix (`Model/Theme/Stylesheet.php`) came after the Composer runs. It was copied into all five installations, where PHPUnit and the dark-palette scans were run again.
+- **Browser:** Chromium, driven by scripts on the real administration. Full acceptance covers Theme Studio (start, late start, failure, palettes, history, search, JSON, save, Classic round trip), personal themes with several accounts, four permission profiles with direct routes, branding, and fourteen native screens plus open menus, panels, dialogs and date picker with light, dark, Native and Native Extended palettes at 1280, 1440 and 1920 px. No visible text attributable to the module remained below a 3:1 contrast on these screens; this is not a WCAG certification.
+- **Reduced and smoke levels:** reduced covers sign-in, Theme Studio start and save, personal themes, branding and the fourteen screens with the Dark palette. Smoke covers sign-in, Theme Studio start, opening My Theme and the same fourteen screens.
+- **Constraints:** the declared range accepts every published 2.4.6, 2.4.7, 2.4.8 and 2.4.9 release and excludes 2.4.5 and earlier. Only the five combinations above were run.
+- **Known limits:** module labels are in English in every admin language. A custom sign-in title replaces the native one shortly after the page appears. After a permission is removed, Magento's cached menu can still show **My Theme** until the cache is refreshed; opening it is refused.
+- **Not covered:** other Magento patch levels, third-party admin themes and extensions, browsers other than Chromium.
+
+### Earlier pre-review checks
+
+These ran on copies of the four labs, with 2.0.2 and 3.0.0 copied into place, admin 2FA and URL secret keys disabled.
 
 | Magento Open Source | PHP | 2.0.2 to 3.0.0 upgrade, run twice | PHPUnit | DI and static content | Authenticated browser scenario |
 | --- | --- | --- | --- | --- | --- |
@@ -10,15 +31,12 @@ Run on 2026-12-30 by the development agent on disposable copies of the four labs
 | 2.4.7 | 8.3.36 | Pass | 26 tests, 5,921 assertions | Pass | 25/25 |
 | 2.4.8 | 8.4.27 | Pass | 26 tests, 5,921 assertions | Pass | 25/25 |
 | 2.4.9 | 8.5.12 | Pass | 26 tests, 5,921 assertions | Pass | 25/25 |
-| 2.4.6 | 8.1 | Not run | Not run | Not run | Not run |
 
 - **Real Magento:** the upgrade kept configuration, accounts and existing permission rows identical; the second run changed nothing. The browser scenario used two full-access and two restricted accounts: general theme by default, isolation between accounts, forged user identifiers, invalid palettes, missing or wrong form key, GET on the save route, sign-out and sign-in, return to the general theme, menu and server-side ACL, and six consecutive Theme Studio starts. Removing the permission and editing the account through the native user form were checked separately on each version.
 - **Roles, real Magento, each version:** eleven roles were checked through real sign-ins (page, save request and stored result): full access, every resource ticked one by one, Del001 menu only, no menu, existing explicit refusal, existing explicit grant, allow-only rows inserted by a script, role created, granted then revoked in the role editor after the upgrade, role saved while the module was disabled, and an unrelated role saved in between. The first 3.0.0 candidate failed two of them: allow-only roles on all versions, and roles saved while the module was disabled on 2.4.6 and 2.4.7. All pass since the refusal became a recurring setup step.
 - **Late Studio start, real Magento, each version:** with the Studio bundle held back past the 12-second limit, the Studio replaces an untouched form only; pointer, keyboard, `input`, `change` and focus each keep the form, values are preserved, and Return to Theme Studio works.
 - **Removal, real Magento, each version:** return to 2.0.2 keeps personal choices; disabling then `setup:upgrade` deletes them, and re-enabling does not restore them. General configuration is kept in both cases.
 - **Simulated:** the browser fixtures under `Test/Browser` (11 scenarios, all passing) use synthetic markup, not Magento.
-- **Lab conditions:** admin 2FA and URL secret keys were disabled, 2.0.2 and 3.0.0 were copied into place rather than installed by Composer, and Magento ran in default mode with each lab's own CSP settings, which were not checked. One earlier browser run on Magento 2.4.8 used 2FA and secret keys.
-- **Not run:** 2.4.6 with PHP 8.1, Composer installation, production mode, multi-language content, upgrade from 1.x to 3.0.0, and full visual acceptance.
 
 ## Version 2.0.1 - final native qualification
 

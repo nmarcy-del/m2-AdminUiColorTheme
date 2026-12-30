@@ -16,7 +16,7 @@ Magento 2 administration theme manager with a unified palette engine, independen
 
 ## Compatibility
 
-Version 3.0.0 is in development and **not yet qualified for release**. Pre-review checks are listed in the [qualification report](docs/qualification.md); the maintainer's acceptance, including Magento 2.4.9, is still required. The results below are from 2.0.1.
+Version 3.0.0 is a release candidate, **not yet published**. It was installed with Composer and tested on the five combinations below in production mode, with admin 2FA, URL secret keys and an enforced CSP. The depth varies by version: see the [qualification report](docs/qualification.md). The maintainer's release decision is still pending. The table below gives the 2.0.1 results.
 
 Version 2.0.2 adds the Native Extended environment-accent family and fixes administration multiselect selection styling. The supported Magento/PHP combinations and package requirements are unchanged. The native qualification results below are from 2.0.1; they are not a new full matrix run for 2.0.2.
 
@@ -44,7 +44,10 @@ To install or upgrade to the stable 2.0.2 release, once available in your config
 composer require del001/admin-ui-color-swap:^2.0.2
 bin/magento module:enable Del001_Core Del001_AdminUiColorSwap
 bin/magento setup:upgrade
+bin/magento cache:clean config
 ```
+
+Without the last command, an upgrade from 1.x can show the default palette instead of your colors until the configuration cache is cleaned. Your saved colors are not lost.
 
 Back up your Magento installation before upgrading and follow your normal deployment process. In production, compile DI and deploy static content for the admin locales in use, then clean the relevant caches. For example:
 
