@@ -102,12 +102,12 @@ MARKUP = '''<!doctype html>
         <i class="jstree-icon"></i>
     </div>
     <a id="ordinary-link" href="#">Ordinary page link</a>
-    <div class="message"><a id="message-link" href="#">Message link</a></div>
+    <div class="message"><a class="message-link" href="#">Message link</a><button class="action-additional message-link">Message action</button></div>
 </section>
 <div class="access-denied-page"><h2 class="page-heading">Permission needed</h2></div>
 <a class="action-advanced-reports" href="#">Go to Advanced Reporting</a>
 <div class="data-grid-actions-cell"><a class="action-menu-item" href="#">Edit</a></div>
-<button class="action-additional">Advanced Pricing</button>
+<button id="inline-action" class="action-additional">Advanced Pricing</button>
 <div class="admin__data-grid-header">
     <div class="admin__action-dropdown-menu-header">Visible columns</div><button class="action-tertiary">Cancel</button>
 </div>
@@ -118,7 +118,7 @@ MARKUP = '''<!doctype html>
     <tr><td class="ui-state-disabled"><span>29</span></td></tr>
 </table></div>
 </main>
-<div class="modal-popup"><button class="action-close">Close</button><div class="modal-content"><p><a href="#">Documentation</a></p></div></div>
+<div class="modal-popup"><button class="action-close">Close</button><div class="modal-content"><p><a id="modal-link" href="#">Documentation</a></p><div class="message"><p><a class="message-link" href="#">Message link</a></p></div></div></div>
 <footer class="page-footer"><p class="magento-version"><strong>Magento</strong></p></footer>
 '''
 
@@ -162,10 +162,10 @@ CHECKS = [
     ('Existing pagination', '.selectmenu-toggle::after', 'border-top-color', 'secondary-button-text'),
     ('Denied page', '.access-denied-page .page-heading', 'color', 'heading-text'),
     ('Grid action', '.data-grid-actions-cell .action-menu-item', 'color', 'link'),
-    ('Inline action', '.action-additional', 'color', 'link'),
+    ('Inline action', '#inline-action', 'color', 'link'),
     ('Grid panel', '.admin__action-dropdown-menu-header', 'color', 'content-text'),
     ('Grid panel', '.admin__data-grid-header .action-tertiary', 'color', 'link'),
-    ('Modal link', '.modal-content p a', 'color', 'link'),
+    ('Modal link', '#modal-link', 'color', 'link'),
     ('Category tree', '.jstree-default .jstree-hovered', 'background-color', 'grid-hover-background'),
     ('Category tree', '.jstree-default .jstree-clicked', 'background-color', 'grid-selected-background'),
     ('Notifications', '.notifications-entry-description', 'color', 'content-text'),
@@ -210,7 +210,16 @@ with sync_playwright() as playwright:
     assert CASES['dark-custom']['tokens']['grid-selected-background'] == '#512d68'
     assert CASES['dark-custom']['tokens']['grid-text'] == '#f7d9ff'
     report_link = computed('.action-advanced-reports', 'color')
-    message_link = computed('#message-link', 'color')
+    def message_links():
+        # At rest and hovered.
+        colors = []
+        for link in page.locator('.message-link').all():
+            for hovered in (False, True):
+                link.hover() if hovered else page.mouse.move(0, 0)
+                colors.append(link.evaluate('(node) => getComputedStyle(node).color'))
+        return colors
+
+    native_message_links = message_links()
     canvas_baseline = computed('#canvas-multiselect option:checked', 'background-color')
     canvas_text_baseline = computed('#canvas-multiselect option:checked', 'color')
     for name in ('dark', 'light', 'nord-snow-blue', 'dark-custom'):
@@ -222,7 +231,7 @@ with sync_playwright() as playwright:
             assert actual == expected, (name, label, selector, prop, actual, expected)
         assert computed('.action-advanced-reports', 'color') == report_link, name
         # Native message banners keep a light background: a dark palette's link color is unreadable there.
-        assert computed('#message-link', 'color') == message_link, name
+        assert message_links() == native_message_links, name
         icon_filter = computed('.jstree-icon', 'filter')
         assert icon_filter == ('invert(1) hue-rotate(180deg)' if name.startswith('dark') else 'none')
         page.locator('.jstree-anchor:first-child').hover()
@@ -263,5 +272,12 @@ with sync_playwright() as playwright:
         assert computed('#canvas-multiselect option:checked', 'color') == canvas_text_baseline
     page.locator('#theme').evaluate('(node, css) => node.textContent = css', CASES['native']['css'])
     assert [computed(selector, prop) for _, selector, prop, _ in CHECKS] == baseline
+    # Magento moves its messages inside .login-content on the sign-in page.
+    page.set_content('<style id="theme"></style><body class="page-layout-admin-login"><div class="login-content">'
+                     '<a id="login-link" href="#">Link</a><div class="message"><a class="message-link" href="#">Message link</a></div></div>')
+    native_message_links = message_links()
+    page.locator('#theme').evaluate('(node, css) => node.textContent = css', CASES['dark-custom']['login_css'])
+    assert computed('#login-link', 'color') == rgb(CASES['dark-custom']['login']['login-link'])
+    assert message_links() == native_message_links, 'sign-in message'
     print(f'PASS: {len(CHECKS)} computed properties on four full palettes including custom, four Native Extended variants and Native')
     browser.close()
