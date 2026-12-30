@@ -102,6 +102,7 @@ MARKUP = '''<!doctype html>
         <i class="jstree-icon"></i>
     </div>
     <a id="ordinary-link" href="#">Ordinary page link</a>
+    <div class="message"><a id="message-link" href="#">Message link</a></div>
 </section>
 <div class="access-denied-page"><h2 class="page-heading">Permission needed</h2></div>
 <a class="action-advanced-reports" href="#">Go to Advanced Reporting</a>
@@ -209,6 +210,7 @@ with sync_playwright() as playwright:
     assert CASES['dark-custom']['tokens']['grid-selected-background'] == '#512d68'
     assert CASES['dark-custom']['tokens']['grid-text'] == '#f7d9ff'
     report_link = computed('.action-advanced-reports', 'color')
+    message_link = computed('#message-link', 'color')
     canvas_baseline = computed('#canvas-multiselect option:checked', 'background-color')
     canvas_text_baseline = computed('#canvas-multiselect option:checked', 'color')
     for name in ('dark', 'light', 'nord-snow-blue', 'dark-custom'):
@@ -219,6 +221,8 @@ with sync_playwright() as playwright:
             expected = rgb(case['tokens'][token])
             assert actual == expected, (name, label, selector, prop, actual, expected)
         assert computed('.action-advanced-reports', 'color') == report_link, name
+        # Native message banners keep a light background: a dark palette's link color is unreadable there.
+        assert computed('#message-link', 'color') == message_link, name
         icon_filter = computed('.jstree-icon', 'filter')
         assert icon_filter == ('invert(1) hue-rotate(180deg)' if name.startswith('dark') else 'none')
         page.locator('.jstree-anchor:first-child').hover()

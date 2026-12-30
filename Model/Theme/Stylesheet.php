@@ -341,7 +341,7 @@ final class Stylesheet
         ],
         'link' => [
             'color' => [
-                '.page-content a:not(:is(.action-primary,.action-secondary,.action-advanced-reports,.action-default,.action-external,.admin__action-dropdown,.admin__page-nav-link,.ui-tabs-anchor,.title,.action-back,.action-delete,.action-tertiary,.back,.delete,.action-menu-item)):not(:where(.pagebuilder-panel *,.pagebuilder-header *,[data-role="resource-tree"] *))',
+                '.page-content a:not(:is(.action-primary,.action-secondary,.action-advanced-reports,.action-default,.action-external,.admin__action-dropdown,.admin__page-nav-link,.ui-tabs-anchor,.title,.action-back,.action-delete,.action-tertiary,.back,.delete,.action-menu-item)):not(:where(.pagebuilder-panel *,.pagebuilder-header *,[data-role="resource-tree"] *,.message *))',
                 '.page-footer a',
                 '.data-grid-actions-cell > .action-menu-item',
                 '.action-additional',
@@ -361,7 +361,7 @@ final class Stylesheet
         ],
         'link-hover' => [
             'color' => [
-                '.page-content a:not(:is(.action-primary,.action-secondary,.action-advanced-reports,.action-default,.action-external,.admin__action-dropdown,.admin__page-nav-link,.ui-tabs-anchor,.title,.action-back,.action-delete,.action-tertiary,.back,.delete,.action-menu-item)):not(:where(.pagebuilder-panel *,.pagebuilder-header *,[data-role="resource-tree"] *)):hover',
+                '.page-content a:not(:is(.action-primary,.action-secondary,.action-advanced-reports,.action-default,.action-external,.admin__action-dropdown,.admin__page-nav-link,.ui-tabs-anchor,.title,.action-back,.action-delete,.action-tertiary,.back,.delete,.action-menu-item)):not(:where(.pagebuilder-panel *,.pagebuilder-header *,[data-role="resource-tree"] *,.message *)):hover',
                 '.page-footer a:hover',
                 '.data-grid-actions-cell > .action-menu-item:hover',
                 '.action-additional:hover',
