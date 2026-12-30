@@ -55,6 +55,9 @@ final class Stylesheet
                 '.ui-datepicker',
                 '.ui-datepicker .ui-datepicker-header',
                 '.ui-datepicker .ui-datepicker-calendar td',
+                '.ui-datepicker::before',
+                '.ui-datepicker .ui-datepicker-calendar',
+                '.ui-datepicker .ui-datepicker-calendar .ui-state-disabled span',
                 '.dashboard-item-content .empty-text',
                 '.dashboard-data .empty-text',
                 '.dashboard-item-content .admin__table-primary td',
@@ -168,6 +171,7 @@ final class Stylesheet
                 '.admin__scope-old .grid .filter .range-line label',
                 '.admin__scope-old .grid .filter .ui-datepicker-trigger::before',
                 '.admin__field .ui-datepicker-trigger::before',
+                '._has-datepicker + .ui-datepicker-trigger::after',
                 '.categories-side-col .x-tree-node a span',
                 '.categories-side-col .x-tree-node .x-tree-node-anchor span',
                 '.categories-side-col .x-tree-node .x-tree-node-el',
@@ -193,6 +197,10 @@ final class Stylesheet
                 '.ui-datepicker .ui-datepicker-title',
                 '.ui-datepicker .ui-datepicker-prev',
                 '.ui-datepicker .ui-datepicker-next',
+                '.ui-datepicker .ui-datepicker-prev::before',
+                '.ui-datepicker .ui-datepicker-next::before',
+                '.notifications-entry-description',
+                '.admin__action-dropdown-menu-header',
                 '.admin__data-grid-header .admin__action-dropdown .admin__action-dropdown-text',
                 '.admin__data-grid-header .admin__data-grid-search-control .action-submit::before',
                 '.admin__data-grid-header .data-grid-search-control .action-submit::before',
@@ -333,8 +341,12 @@ final class Stylesheet
         ],
         'link' => [
             'color' => [
-                '.page-content a:not(:is(.action-primary,.action-secondary,.action-default,.action-external,.admin__action-dropdown,.admin__page-nav-link,.ui-tabs-anchor,.title,.action-back,.action-delete,.action-tertiary,.back,.delete,.action-menu-item)):not(:where(.pagebuilder-panel *,.pagebuilder-header *,[data-role="resource-tree"] *))',
+                '.page-content a:not(:is(.action-primary,.action-secondary,.action-advanced-reports,.action-default,.action-external,.admin__action-dropdown,.admin__page-nav-link,.ui-tabs-anchor,.title,.action-back,.action-delete,.action-tertiary,.back,.delete,.action-menu-item)):not(:where(.pagebuilder-panel *,.pagebuilder-header *,[data-role="resource-tree"] *,.message *))',
                 '.page-footer a',
+                '.data-grid-actions-cell > .action-menu-item',
+                '.action-additional:not(:where(.message *))',
+                '.admin__data-grid-header .action-tertiary',
+                '.modal-popup .modal-content p a:not(:where(.message *))',
             ],
         ],
         'accent' => [
@@ -349,8 +361,12 @@ final class Stylesheet
         ],
         'link-hover' => [
             'color' => [
-                '.page-content a:not(:is(.action-primary,.action-secondary,.action-default,.action-external,.admin__action-dropdown,.admin__page-nav-link,.ui-tabs-anchor,.title,.action-back,.action-delete,.action-tertiary,.back,.delete,.action-menu-item)):not(:where(.pagebuilder-panel *,.pagebuilder-header *,[data-role="resource-tree"] *)):hover',
+                '.page-content a:not(:is(.action-primary,.action-secondary,.action-advanced-reports,.action-default,.action-external,.admin__action-dropdown,.admin__page-nav-link,.ui-tabs-anchor,.title,.action-back,.action-delete,.action-tertiary,.back,.delete,.action-menu-item)):not(:where(.pagebuilder-panel *,.pagebuilder-header *,[data-role="resource-tree"] *,.message *)):hover',
                 '.page-footer a:hover',
+                '.data-grid-actions-cell > .action-menu-item:hover',
+                '.action-additional:not(:where(.message *)):hover',
+                '.admin__data-grid-header .action-tertiary:hover',
+                '.modal-popup .modal-content p a:not(:where(.message *)):hover',
                 '.page-actions .action-back:hover',
                 '.page-actions .action-delete:hover',
                 '.page-actions button.back:hover',
@@ -414,6 +430,7 @@ final class Stylesheet
         'heading-text' => [
             'color' => [
                 '.page-title',
+                '.access-denied-page .page-heading',
                 '.page-content .fieldset-wrapper-title',
                 '.page-content .admin__fieldset-wrapper-title',
                 '.section-config .entry-edit-head',
@@ -501,6 +518,8 @@ final class Stylesheet
                 '.admin__control-textarea:disabled',
                 '.page-footer .copyright',
                 '.page-footer .version',
+                '.page-footer .magento-version strong',
+                '.notifications-entry-time',
                 '.admin__field-label .scope-label',
                 '.admin__field-label [data-config-scope]::before',
                 '.admin__field-label [data-config-scope]::after',
@@ -916,6 +935,7 @@ final class Stylesheet
                 '.categories-side-col .x-tree-node .x-tree-node-over',
                 '.category-tree .x-tree-node .x-tree-node-over',
                 '[data-role="resource-tree"] .jstree-hovered',
+                '.jstree-default .jstree-hovered',
             ],
         ],
         'grid-selected-background' => [
@@ -932,6 +952,7 @@ final class Stylesheet
                 '.ui-datepicker .ui-datepicker-calendar .ui-state-active',
                 '.ui-datepicker .ui-datepicker-calendar .ui-datepicker-current-day',
                 '[data-role="resource-tree"] .jstree-clicked',
+                '.jstree-default .jstree-clicked',
             ],
         ],
         'grid-text' => [
@@ -991,6 +1012,8 @@ final class Stylesheet
                 '.modal-slide .modal-inner-wrap',
                 '.modal-custom .modal-inner-wrap',
                 '.modal-title',
+                '.modal-popup .action-close::before',
+                '.modal-slide .action-close::before',
             ],
         ],
         'dialog-overlay' => [
@@ -1003,7 +1026,7 @@ final class Stylesheet
     private const LOGIN_RULES = [
         'login-background' => ['background-color' => ['']],
         'login-panel-background' => ['background-color' => ['.page-wrapper']],
-        'login-text' => ['color' => ['.page-wrapper', '.admin__legend', '.admin__legend span', '.del001-login-title', '.admin__field-label', '.admin__field-info']],
+        'login-text' => ['color' => ['.page-wrapper', '.admin__legend', '.admin__legend span', '.del001-login-title', '.access-denied-page .page-heading', '.admin__field-label', '.admin__field-info']],
         'login-border' => ['border-color' => ['.page-wrapper']],
         'login-input-background' => ['background-color' => ['.admin__control-text', '.input-text']],
         'login-input-text' => ['color' => ['.admin__control-text', '.input-text']],
@@ -1011,8 +1034,8 @@ final class Stylesheet
         'login-button-background' => ['background-color' => ['.action-primary'], 'border-color' => ['.action-primary']],
         'login-button-hover-background' => ['background-color' => ['.action-primary:hover', '.action-primary:focus', '.action-primary:active'], 'border-color' => ['.action-primary:hover', '.action-primary:focus', '.action-primary:active']],
         'login-button-text' => ['color' => ['.action-primary']],
-        'login-link' => ['color' => ['.links a', '.login-content a:not(.action-primary)', '.login-footer a']],
-        'login-link-hover' => ['color' => ['.links a:hover', '.login-content a:not(.action-primary):hover', '.login-footer a:hover']],
+        'login-link' => ['color' => ['.links a', '.login-content a:not(.action-primary):not(:where(.message *))', '.login-footer a']],
+        'login-link-hover' => ['color' => ['.links a:hover', '.login-content a:not(.action-primary):not(:where(.message *)):hover', '.login-footer a:hover']],
         'login-footer-text' => ['color' => ['.login-footer', '.login-footer .copyright']],
     ];
 

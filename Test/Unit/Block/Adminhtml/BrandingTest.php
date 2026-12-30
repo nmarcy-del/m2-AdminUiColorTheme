@@ -5,6 +5,7 @@ namespace Del001\AdminUiColorSwap\Test\Unit\Block\Adminhtml;
 use Del001\AdminUiColorSwap\Block\Adminhtml\Branding;
 use Del001\AdminUiColorSwap\Helper\Data;
 use Del001\AdminUiColorSwap\Model\AdminLogoSize;
+use Del001\AdminUiColorSwap\Model\PersonalTheme;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -144,13 +145,25 @@ class BrandingTest extends TestCase
         }
     }
 
-    private function branding(array $values): Branding
+    public function testPersonalPaletteReplacesTheGeneralThemeAndItsOverrides(): void
+    {
+        $general = ['ui_theme/theme/preset' => 'light', 'ui_theme/grids/header_background' => '#abc'];
+        $css = $this->branding($general, 'dark')->getBrandingStyles();
+        self::assertStringContainsString('--del001-page-background:#151922;', $css);
+        self::assertStringNotContainsString('#abc', $css);
+        self::assertSame('', $this->branding($general, 'native')->getBrandingStyles());
+    }
+
+    private function branding(array $values, ?string $personal = null): Branding
     {
         $config = $this->createStub(ScopeConfigInterface::class);
         $config->method('getValue')->willReturnCallback(static fn ($path) => $values[$path] ?? null);
         $block = (new ReflectionClass(Branding::class))->newInstanceWithoutConstructor();
         $property = new ReflectionProperty(Branding::class, '_scopeConfig');
         $property->setValue($block, $config);
+        $personalTheme = $this->createStub(PersonalTheme::class);
+        $personalTheme->method('get')->willReturn($personal);
+        (new ReflectionProperty(Branding::class, 'personalTheme'))->setValue($block, $personalTheme);
 
         return $block;
     }

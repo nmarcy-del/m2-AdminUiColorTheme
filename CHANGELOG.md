@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.0.0]
+
+### Added
+
+- Personal themes: under **Del001 > My Theme**, each administrator can pick one of the existing palettes or follow the general theme (default). A personal palette replaces the general palette and its color overrides for that account only; sign-in page and logos stay global.
+- New ACL resource **Del001 menu > Personal theme** (`Del001_AdminUiColorSwap::personal_theme`). Full-access roles have it; grant it to restricted roles as needed. Without it, the general theme applies. Each `setup:upgrade` stores an explicit refusal for roles without full access that have no decision yet: they could otherwise inherit access from the Del001 menu. Explicit decisions are never changed.
+- Theme Studio reminds administrators using a personal theme that they are editing the general one.
+- French translation of the module, including Theme Studio. Common labels already provided by Magento (Save, Cancel, Dashboard…) follow the installed language pack. Magento translations are global: nine short labels shared with it (such as Default, Preview, Left or Blue) also appear in French on a few native screens when no language pack translates them. Other languages can be added with a translation file for the same phrases.
+
+### Changed
+
+- `setup:upgrade` adds a nullable `del001_theme_preset` column to `admin_user`. New dependency on `magento/module-user`. Existing configuration, accounts and permissions are not modified.
+- Disabling the module and then running `setup:upgrade` removes that column and every personal choice. See **Downgrade and removal** in the README.
+
+### Fixed
+
+- Theme Studio intermittently failing to start until the page was reloaded. The bundled Braintree script `PayPal_Braintree::js/system.js`, added to every configuration section, uses Prototype without waiting for it; when it ran first, RequireJS stopped and no component of the page started. It is now left out of the Theme Studio section, where it has no use. Other configuration sections are unchanged.
+- Theme Studio also no longer gives up on a slow first load (static files not generated yet, cold caches). After 12 seconds the Classic form is revealed as before, but a Studio that finishes loading later now takes over, unless the form is already in use (pointer, keyboard, any field edit, or focus still inside it); "Return to Theme Studio" is offered in that case. Genuine loading failures still keep Classic settings.
+- Unreadable or faint text with dark palettes, present since 2.x: notification messages and dates, date picker, selected or hovered category, grid **Columns** panel header, "permission needed" page title, grid row and inline actions, links in dialogs, Advanced Reporting button, and calendar and dialog close icons. They now use the palette colors. Links and link-style buttons inside message banners, whose background stays light, keep their native color, including in dialogs and on the sign-in page. Native Magento is unchanged; so is Native Extended without color overrides.
+
 ## [2.0.2]
 
 ### Added

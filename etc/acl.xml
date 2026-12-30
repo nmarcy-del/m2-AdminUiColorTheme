@@ -4,6 +4,9 @@
     <acl>
         <resources>
             <resource id="Magento_Backend::admin">
+                <resource id="Del001_Core::del001">
+                    <resource id="Del001_AdminUiColorSwap::personal_theme" title="Personal theme" sortOrder="20"/>
+                </resource>
                 <resource id="Magento_Backend::stores">
                     <resource id="Magento_Backend::stores_settings">
                         <resource id="Magento_Config::config">

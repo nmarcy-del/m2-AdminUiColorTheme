@@ -28,7 +28,7 @@ The V2 module is a Magento-native administration extension, not a replacement ad
 
 The compiled `view/adminhtml/web/js/studio.js` and `theme-studio/package-lock.json` are shipped. Build from the module root with `(cd theme-studio && npm ci && npm run build)` when changing Studio source; no Node runtime is required for installation. Keep the generated AMD bundle aligned with its sources. Test the PHP engine, JS/TS drafts and browser fixtures as described in the [README](../README.md).
 
-The normal Magento installation and upgrade process enables Core before/with Color and applies the data patch through `setup:upgrade`. There is no new Color schema or custom write endpoint. Use a pre-upgrade backup to roll back; do not indiscriminately delete historical configuration or media. The separate Core menu permission is for discoverability, not a substitute for Color's native section ACL.
+The normal Magento installation and upgrade process enables Core before/with Color and applies the data patch through `setup:upgrade`. Since 3.0.0, Color adds one nullable column, `admin_user.del001_theme_preset`, and one POST endpoint, `del001_theme/personal/save`, which writes only the signed-in user's allowlisted palette. At each `setup:upgrade`, `Setup/RecurringData.php` adds a refusal row for every role that has rules but neither full access nor a rule for the new permission; it never changes an existing rule. It is recurring because Magento rewrites a role's rows when it is saved: a role saved while the module is disabled or downgraded loses its rule, and a data patch would not run again. A role inserted directly in the database after the upgrade stays uncovered until the next one. Use a pre-upgrade backup to roll back; do not indiscriminately delete historical configuration or media. The separate Core menu permission is for discoverability, not a substitute for Color's native section ACL.
 
 ## Engine contract and implementation notes
 
@@ -205,13 +205,40 @@ inline marker (authorized default-scope Theme Studio, not Classic). The
 original form is masked visually until the React mount reports readiness; the
 normal display transition is 240 ms and respects reduced motion. A failed or
 missing asset, a 12-second startup watchdog or unavailable JavaScript leaves
-the native form usable. A timed-out React load cannot take over the page later.
+the native form usable. After a timeout, a late Studio takes over only if the
+native form has not been used; otherwise it offers Return to Theme Studio.
+"Used" means a pointer, key, `input` or `change` event inside the form since the
+timeout, or focus still inside it when the Studio is ready. The listeners exist
+only between the timeout and the first use or the end of the start. Values set
+by Magento components through jQuery `trigger()` send no native event, so they
+do not block the Studio; they are not lost either, because the Studio reads the
+current native fields when it opens.
 The branded overlay observes native `formdata` during a Studio-initiated save;
 it does not submit, serialize or rewrite the form itself. Native validation
 refusals show Classic settings. A 20-second save watchdog and back/forward
 cache restoration release the overlay without claiming a successful write.
 The Magento success/error messages remain authoritative. Verify these hooks
 with real Magento, including canceled submissions, minification and CSP.
+
+### Braintree script left out of the Studio section
+
+`PayPal_Braintree::js/system.js`, bundled with Magento, is added by the
+Braintree module to every configuration section. It calls `Array.each`, a
+Prototype method, without declaring Prototype as a dependency. When it runs
+before Prototype is loaded, the exception aborts RequireJS and no component of
+the page starts, Theme Studio included. This is a load-order race, which is why
+reloading the page often hid it.
+
+`Plugin/Adminhtml/StudioMenu.php` removes this asset only when the section is
+`ui_theme`: that section has no payment field, so the script has no use there.
+The Braintree settings and all other sections keep it.
+
+Reassess the workaround when Magento or Braintree is updated. It can go when,
+on every supported version, the script is no longer added to all sections, or
+it declares Prototype (`prototype`) as a dependency or stops using it. To check,
+disable the removal and open the Studio repeatedly with a cold browser cache:
+no `each is not a function` error may appear. If the asset is renamed, the
+removal silently stops working and the same error returns.
 
 The footer credit is rendered after the backend copyright block when a
 non-Native resolved palette or an active legacy custom theme is present.
