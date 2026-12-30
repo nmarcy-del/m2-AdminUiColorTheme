@@ -6,13 +6,16 @@ Run on 2026-12-30 by the development agent on disposable copies of the four labs
 
 | Magento Open Source | PHP | 2.0.2 to 3.0.0 upgrade, run twice | PHPUnit | DI and static content | Authenticated browser scenario |
 | --- | --- | --- | --- | --- | --- |
-| 2.4.6 | 8.2.35 | Pass | 25 tests, 5,909 assertions | Pass | 25/25 |
-| 2.4.7 | 8.3.36 | Pass | 25 tests, 5,909 assertions | Pass | 25/25 |
-| 2.4.8 | 8.4.27 | Pass | 25 tests, 5,909 assertions | Pass | 25/25 |
-| 2.4.9 | 8.5.12 | Pass | 25 tests, 5,909 assertions | Pass | 25/25 |
+| 2.4.6 | 8.2.35 | Pass | 26 tests, 5,921 assertions | Pass | 25/25 |
+| 2.4.7 | 8.3.36 | Pass | 26 tests, 5,921 assertions | Pass | 25/25 |
+| 2.4.8 | 8.4.27 | Pass | 26 tests, 5,921 assertions | Pass | 25/25 |
+| 2.4.9 | 8.5.12 | Pass | 26 tests, 5,921 assertions | Pass | 25/25 |
 | 2.4.6 | 8.1 | Not run | Not run | Not run | Not run |
 
 - **Real Magento:** the upgrade kept configuration, accounts and existing permission rows identical; the second run changed nothing. The browser scenario used two full-access and two restricted accounts: general theme by default, isolation between accounts, forged user identifiers, invalid palettes, missing or wrong form key, GET on the save route, sign-out and sign-in, return to the general theme, menu and server-side ACL, and six consecutive Theme Studio starts. Removing the permission and editing the account through the native user form were checked separately on each version.
+- **Roles, real Magento, each version:** eleven roles were checked through real sign-ins (page, save request and stored result): full access, every resource ticked one by one, Del001 menu only, no menu, existing explicit refusal, existing explicit grant, allow-only rows inserted by a script, role created, granted then revoked in the role editor after the upgrade, role saved while the module was disabled, and an unrelated role saved in between. The first 3.0.0 candidate failed two of them: allow-only roles on all versions, and roles saved while the module was disabled on 2.4.6 and 2.4.7. All pass since the refusal became a recurring setup step.
+- **Late Studio start, real Magento, each version:** with the Studio bundle held back past the 12-second limit, the Studio replaces an untouched form only; pointer, keyboard, `input`, `change` and focus each keep the form, values are preserved, and Return to Theme Studio works.
+- **Removal, real Magento, each version:** return to 2.0.2 keeps personal choices; disabling then `setup:upgrade` deletes them, and re-enabling does not restore them. General configuration is kept in both cases.
 - **Simulated:** the browser fixtures under `Test/Browser` (11 scenarios, all passing) use synthetic markup, not Magento.
 - **Lab conditions:** admin 2FA and URL secret keys were disabled, 2.0.2 and 3.0.0 were copied into place rather than installed by Composer, and Magento ran in default mode with each lab's own CSP settings, which were not checked. One earlier browser run on Magento 2.4.8 used 2FA and secret keys.
 - **Not run:** 2.4.6 with PHP 8.1, Composer installation, production mode, multi-language content, upgrade from 1.x to 3.0.0, and full visual acceptance.
