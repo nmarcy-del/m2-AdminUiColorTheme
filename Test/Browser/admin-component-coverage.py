@@ -103,7 +103,22 @@ MARKUP = '''<!doctype html>
     </div>
     <a id="ordinary-link" href="#">Ordinary page link</a>
 </section>
+<div class="access-denied-page"><h2 class="page-heading">Permission needed</h2></div>
+<a class="action-advanced-reports" href="#">Go to Advanced Reporting</a>
+<div class="data-grid-actions-cell"><a class="action-menu-item" href="#">Edit</a></div>
+<button class="action-additional">Advanced Pricing</button>
+<div class="admin__data-grid-header">
+    <div class="admin__action-dropdown-menu-header">Visible columns</div><button class="action-tertiary">Cancel</button>
+</div>
+<div class="jstree-default"><a href="#" class="jstree-hovered">Hovered</a><a href="#" class="jstree-clicked">Category</a></div>
+<p class="notifications-entry-description">Message</p><time class="notifications-entry-time">Today</time>
+<input class="_has-datepicker"><button class="ui-datepicker-trigger">Pick</button>
+<div class="ui-datepicker"><a class="ui-datepicker-prev">Previous</a><table class="ui-datepicker-calendar">
+    <tr><td class="ui-state-disabled"><span>29</span></td></tr>
+</table></div>
 </main>
+<div class="modal-popup"><button class="action-close">Close</button><div class="modal-content"><p><a href="#">Documentation</a></p></div></div>
+<footer class="page-footer"><p class="magento-version"><strong>Magento</strong></p></footer>
 '''
 
 CHECKS = [
@@ -139,11 +154,28 @@ CHECKS = [
     ('UI-15', '.admin__page-nav-link', 'background-color', 'surface-alternate-background'),
     ('UI-16', '.fieldset .legend span', 'color', 'heading-text'),
     ('UI-17', '.jstree-anchor:first-child', 'color', 'content-text'),
-    ('UI-17', '.jstree-hovered', 'background-color', 'grid-hover-background'),
-    ('UI-17', '.jstree-clicked', 'background-color', 'grid-selected-background'),
+    ('UI-17', '[data-role="resource-tree"] .jstree-hovered', 'background-color', 'grid-hover-background'),
+    ('UI-17', '[data-role="resource-tree"] .jstree-clicked', 'background-color', 'grid-selected-background'),
     ('Existing links', '#ordinary-link', 'color', 'link'),
     ('Existing account dropdown', '.admin__action-dropdown::after', 'border-top-color', 'secondary-button-text'),
     ('Existing pagination', '.selectmenu-toggle::after', 'border-top-color', 'secondary-button-text'),
+    ('Denied page', '.access-denied-page .page-heading', 'color', 'heading-text'),
+    ('Grid action', '.data-grid-actions-cell .action-menu-item', 'color', 'link'),
+    ('Inline action', '.action-additional', 'color', 'link'),
+    ('Grid panel', '.admin__action-dropdown-menu-header', 'color', 'content-text'),
+    ('Grid panel', '.admin__data-grid-header .action-tertiary', 'color', 'link'),
+    ('Modal link', '.modal-content p a', 'color', 'link'),
+    ('Category tree', '.jstree-default .jstree-hovered', 'background-color', 'grid-hover-background'),
+    ('Category tree', '.jstree-default .jstree-clicked', 'background-color', 'grid-selected-background'),
+    ('Notifications', '.notifications-entry-description', 'color', 'content-text'),
+    ('Notifications', '.notifications-entry-time', 'color', 'muted-text'),
+    ('Modal close', '.action-close::before', 'color', 'dialog-text'),
+    ('Datepicker', '.ui-datepicker-trigger::after', 'color', 'content-text'),
+    ('Datepicker', '.ui-datepicker::before', 'background-color', 'surface-background'),
+    ('Datepicker', '.ui-datepicker-calendar', 'background-color', 'surface-background'),
+    ('Datepicker', '.ui-state-disabled span', 'background-color', 'surface-background'),
+    ('Datepicker', '.ui-datepicker-prev::before', 'color', 'content-text'),
+    ('Footer', '.magento-version strong', 'color', 'muted-text'),
     ('Multiselect', '#native-multiselect option[value="one"]', 'background-color', 'grid-selected-background'),
     ('Multiselect', '#native-multiselect option[value="one"]', 'color', 'grid-text'),
     ('Multiselect', '#native-multiselect option[value="two"]', 'background-color', 'input-background'),
@@ -176,6 +208,7 @@ with sync_playwright() as playwright:
     assert CASES['dark-custom']['tokens']['heading-text'] == '#ffd8a8'
     assert CASES['dark-custom']['tokens']['grid-selected-background'] == '#512d68'
     assert CASES['dark-custom']['tokens']['grid-text'] == '#f7d9ff'
+    report_link = computed('.action-advanced-reports', 'color')
     canvas_baseline = computed('#canvas-multiselect option:checked', 'background-color')
     canvas_text_baseline = computed('#canvas-multiselect option:checked', 'color')
     for name in ('dark', 'light', 'nord-snow-blue', 'dark-custom'):
@@ -185,6 +218,7 @@ with sync_playwright() as playwright:
             actual = computed(selector, prop)
             expected = rgb(case['tokens'][token])
             assert actual == expected, (name, label, selector, prop, actual, expected)
+        assert computed('.action-advanced-reports', 'color') == report_link, name
         icon_filter = computed('.jstree-icon', 'filter')
         assert icon_filter == ('invert(1) hue-rotate(180deg)' if name.startswith('dark') else 'none')
         page.locator('.jstree-anchor:first-child').hover()
