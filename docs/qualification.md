@@ -1,8 +1,8 @@
 # Admin UI Color Swap - qualification report
 
-## Version 3.0.0 - release candidate qualification
+## Version 3.0.0 - final qualification
 
-Run on 2026-12-30 by the development agent on disposable, fresh Magento Open Source installations. The maintainer's release decision is still pending.
+Run on 2026-12-30 by the development agent on disposable, fresh Magento Open Source installations. The maintainer then completed user acceptance, and the final code review of `baf18a7` was favorable with no blocking finding.
 
 | Magento Open Source | PHP | Composer: new, from 1.0.8, from 2.0.2 | PHPUnit | DI, static content (en_US, fr_FR), production mode | Browser acceptance |
 | --- | --- | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Run on 2026-12-30 by the development agent on disposable, fresh Magento Open Sou
 | 2.4.9 | 8.5.12 | Pass | 26 tests, 5,921 assertions | Pass | Full |
 
 - **Protections:** Google 2FA, URL secret keys and an enforced admin CSP, with no added source, were active during the browser scenarios.
-- **Composer:** the module was required at commit `142e40f` from its Git repository, with full dependency resolution; Magento packages came from the public Mage-OS mirror. Each `setup:upgrade` ran twice and the second run changed nothing. V1 colors, V2 overrides and the sign-in title were kept, and third-party packages were unchanged. The stable package on Packagist cannot be tested before publication.
+- **Composer:** the module was required at commit `142e40f` from its Git repository, with full dependency resolution; Magento packages came from the public Mage-OS mirror. Each `setup:upgrade` ran twice and the second run changed nothing. V1 colors, V2 overrides and the sign-in title were kept, and third-party packages were unchanged. The stable package from Packagist was not part of these runs.
 - **Later change:** the dark-palette readability fix (`Model/Theme/Stylesheet.php`) came after the Composer runs. It was copied into all five installations, where PHPUnit and the dark-palette scans were run again.
 - **Final differential check (`8c2b70d`):** the message-link fixes and the French translation, added after these runs, were replayed on disposable copies of Magento 2.4.6 (PHP 8.1 and 8.2), 2.4.7 (PHP 8.3) and 2.4.9 (PHP 8.5): PHPUnit, standalone tests, DI compilation, en_US and fr_FR static content in production mode. The generated French JavaScript dictionary holds all 104 expected Studio phrases; the English one is empty and no English phrase changes. With the Dark palette, links and link-style buttons in messages measured 3.04:1 (red banner) to 4.07:1 (yellow banner), at rest and hovered, in a page, a real Magento dialog and the sign-in page; the test messages were inserted by script. PHP 8.1 had no browser run. The full matrix was not replayed.
 - **Translation overlap:** nine short labels (Appearance, Blue, Center, Dark, Default, Left, Light, Preview, Right) also exist in native Magento screens, with the same meaning. Without a French language pack they appear in French there; an installed pack takes precedence, checked with a test pack on the three versions.

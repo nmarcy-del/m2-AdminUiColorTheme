@@ -4,6 +4,8 @@
 
 Magento 2 administration theme manager with a unified palette engine, independent sign-in branding, and contextual previews of unsaved configuration.
 
+![Theme Studio with a dark palette](docs/images/theme-studio.png)
+
 ## Features
 
 - Light and dark theme families, accent palettes and individual color overrides for the Magento administration interface.
@@ -12,36 +14,37 @@ Magento 2 administration theme manager with a unified palette engine, independen
 - Independent administration and sign-in branding, including custom logos, configurable sidebar logo dimensions and sign-in title alignment.
 - Themed navigation, forms, grids, dialogs and sales components, with a native Magento mode and a Classic settings fallback.
 - Personal themes: each authorized administrator can choose a palette, or follow the general theme.
+- Interface in English and French.
 - Native Magento configuration saving and preservation of existing V1 settings during upgrade.
+
+| Core Dark palette | Native Extended, red accent |
+| --- | --- |
+| ![Pages grid with the Core Dark palette](docs/images/grid-dark.png) | ![Pages grid with Native Extended Red](docs/images/native-extended.png) |
 
 ## Compatibility
 
-Version 3.0.0 is a release candidate, **not yet published**. It was installed with Composer and tested on the five combinations below in production mode, with admin 2FA, URL secret keys and an enforced CSP. The depth varies by version: see the [qualification report](docs/qualification.md). The maintainer's release decision is still pending. The table below gives the 2.0.1 results.
+Admin UI Color Swap 3.x supports Magento Open Source 2.4.6 to 2.4.9 with PHP 8.1 to 8.5, within the PHP versions supported by each Magento release. Version 3.0.0 was tested on these combinations:
 
-Version 2.0.2 adds the Native Extended environment-accent family and fixes administration multiselect selection styling. The supported Magento/PHP combinations and package requirements are unchanged. The native qualification results below are from 2.0.1; they are not a new full matrix run for 2.0.2.
+| Magento Open Source | PHP | Composer: new, from 1.0.8, from 2.0.2 | PHPUnit, DI, static content, production mode | Browser acceptance |
+| --- | --- | --- | --- | --- |
+| 2.4.6 | 8.1 | Pass | Pass | Smoke |
+| 2.4.6 | 8.2 | Pass | Pass | Reduced |
+| 2.4.7 | 8.3 | Pass | Pass | Reduced |
+| 2.4.8 | 8.4 | Pass | Pass | Full |
+| 2.4.9 | 8.5 | Pass | Pass | Full |
 
-Version 2.0.1 has passed native qualification on the following Magento Open Source and PHP combinations. Magento 2.4.5 remains on the 1.x series (use 1.0.8).
+The browser scenarios ran with admin 2FA, URL secret keys and an enforced CSP. The last fixes were then checked on 2.4.6, 2.4.7 and 2.4.9 without replaying the whole matrix. The [qualification report](docs/qualification.md) details each level and its limits, along with the results of earlier versions.
 
-| Magento Open Source | PHP series tested | Native qualification (2.0.1) |
-| --- | --- | --- |
-| 2.4.6 | 8.1 | Pass (11/11 recipes) |
-| 2.4.6 | 8.2 | Pass (11/11 recipes) |
-| 2.4.7 | 8.3 | Pass (11/11 recipes) |
-| 2.4.8 | 8.4 | Pass (11/11 recipes) |
-| 2.4.9 | 8.5 | Pass (11/11 recipes) |
+The Composer constraints accept every 2.4.6 to 2.4.9 release, but other patch levels, Adobe Commerce, and third-party themes and extensions were not tested. Follow Adobe's [system requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements) for your exact release, and keep admin two-factor authentication enabled.
 
-The frozen 2.0.1 functional candidate passed 55 native recipe executions across the five profiles. The maintainer also completed visual acceptance on Magento 2.4.9, including the corrected administration components and configurable sidebar logo dimensions.
-
-See [detailed qualification results](docs/qualification.md) for the 2.0.1 evidence and the historical 2.0.0 runtime, authenticated browser, PHPUnit, migration, rollback, security and package-installation results. Native qualification is distinct from Composer distribution qualification; the matrix above does not claim fresh stable-package installation tests for the final 2.0.1 candidate. PHP 8.1 uses a separately resolved compatible Magento dependency set; not every existing Magento 2.4.6 lock is compatible with PHP 8.1.
-
-The restricted-role matrix was reviewed in code and with isolated tests rather than exhaustively tested with real restricted accounts. The combined stable packages from Packagist are a separate distribution check. The labs used disabled admin 2FA and historical dependencies; keep production authentication enabled and dependencies patched. Follow Adobe's [system requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements) for your exact Magento release and patch level. The matrix lists tested combinations, not every Magento patch or third-party extension combination.
+For Magento 2.4.5, stay on version 1.0.8.
 
 ## Installation and upgrade
 
-To install or upgrade to the stable 2.0.2 release, once available in your configured Composer repositories, run from the Magento root:
+To install or upgrade, run from the Magento root:
 
 ```sh
-composer require del001/admin-ui-color-swap:^2.0.2
+composer require del001/admin-ui-color-swap:^3.0
 bin/magento module:enable Del001_Core Del001_AdminUiColorSwap
 bin/magento setup:upgrade
 bin/magento cache:clean config
@@ -57,7 +60,7 @@ bin/magento setup:static-content:deploy --area adminhtml en_US
 bin/magento cache:clean
 ```
 
-Version 2.x requires the independent [Del001 Core](https://github.com/nmarcy-del/m2-modules-core) package (`del001/magento2-core:^1.0`). Composer resolves and installs Core automatically when a compatible version is available in the configured repositories; no separate `composer require` is needed. The enable command above enables both modules in dependency order. GD and Fileinfo must be enabled in PHP. For development candidates, use explicitly configured local path or pinned VCS repositories rather than relaxing production stability constraints. For Magento 2.4.5, stay on Color Swap 1.0.8 (`composer require del001/admin-ui-color-swap:1.0.8`). For local development, both `Del001_Core` and `Del001_AdminUiColorSwap` can also be placed in their respective `app/code/Del001` directories. Do not keep both an `app/code` copy and a Composer-installed copy: Magento must register the module only once. When migrating an existing manual installation, back up and remove its `app/code` copy before installing through Composer.
+Since version 2.0, the module requires the independent [Del001 Core](https://github.com/nmarcy-del/m2-modules-core) package (`del001/magento2-core:^1.0`). Composer resolves and installs Core automatically when a compatible version is available in the configured repositories; no separate `composer require` is needed. The enable command above enables both modules in dependency order. GD and Fileinfo must be enabled in PHP. For development candidates, use explicitly configured local path or pinned VCS repositories rather than relaxing production stability constraints. For Magento 2.4.5, stay on Color Swap 1.0.8 (`composer require del001/admin-ui-color-swap:1.0.8`). For local development, both `Del001_Core` and `Del001_AdminUiColorSwap` can also be placed in their respective `app/code/Del001` directories. Do not keep both an `app/code` copy and a Composer-installed copy: Magento must register the module only once. When migrating an existing manual installation, back up and remove its `app/code` copy before installing through Composer.
 
 ### Downgrade and removal
 
@@ -79,6 +82,8 @@ Open **Del001 > Theme Studio**, or go to **Stores > Configuration > Del001 > Adm
 ### Personal themes
 
 Administrators with the **Del001 menu > Personal theme** permission can choose a palette for their own account in **Del001 > My Theme**. "Follow the general theme" is the default. A personal palette ignores the general color overrides; the sign-in page and logos remain common to everyone. If the same account is signed in elsewhere, those sessions pick up the change at their next sign-in.
+
+![My Theme page](docs/images/my-theme.png)
 
 ### Theme Studio (React)
 
@@ -154,9 +159,9 @@ The built AMD asset `view/adminhtml/web/js/studio.js` ships with the module. No 
 
 Retain the updated built bundle and lockfile in the package. Re-run the JavaScript and browser fixtures for changed frontend code.
 
-## Looking ahead — Version 3.0
+## Looking ahead
 
-Version 3.0 could evolve Theme Studio into a more complete Magento administration theme manager. Potential improvements include:
+Future versions could evolve Theme Studio into a more complete Magento administration theme manager. Potential improvements include:
 
 - Saved theme profiles with creation, duplication and switching.
 - Per-administrator color overrides (personal palettes are already available).
