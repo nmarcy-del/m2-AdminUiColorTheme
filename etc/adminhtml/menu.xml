@@ -5,5 +5,8 @@
         <add id="Del001_AdminUiColorSwap::studio" title="Theme Studio" module="Del001_AdminUiColorSwap"
              sortOrder="10" parent="Del001_Core::del001" action="adminhtml/system_config/edit/section/ui_theme"
              resource="Del001_AdminUiColorSwap::ui_theme"/>
+        <add id="Del001_AdminUiColorSwap::personal_theme" title="My Theme" module="Del001_AdminUiColorSwap"
+             sortOrder="20" parent="Del001_Core::del001" action="del001_theme/personal/index"
+             resource="Del001_AdminUiColorSwap::personal_theme"/>
     </menu>
 </config>

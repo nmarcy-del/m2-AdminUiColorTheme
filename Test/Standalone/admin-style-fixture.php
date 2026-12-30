@@ -23,7 +23,8 @@ if (in_array('--custom', $argv, true)) {
         'ui_theme/appearance/heading_text' => '#ffd8a8',
         Catalog::ADMIN['grid-selected-background'] => '#512d68',
         Catalog::ADMIN['grid-text'] => '#f7d9ff',
-    ])['admin'];
-    $cases['dark-custom'] = ['tokens' => $custom, 'css' => Stylesheet::admin($custom)];
+    ]);
+    $cases['dark-custom'] = ['tokens' => $custom['admin'], 'css' => Stylesheet::admin($custom['admin']),
+        'login' => $custom['login'], 'login_css' => Stylesheet::login($custom['login'])];
 }
 echo json_encode($cases, JSON_THROW_ON_ERROR), PHP_EOL;

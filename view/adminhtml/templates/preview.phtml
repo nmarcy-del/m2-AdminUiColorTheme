@@ -3,6 +3,12 @@
 /** @var \Magento\Framework\Escaper $escaper */
 ?>
 <?php if ($block->canRender()): ?>
+    <?php if ($block->hasPersonalTheme()): ?>
+        <div class="message message-notice del001-personal-notice">
+            <?= $escaper->escapeHtml(__('You are using a personal theme: changes saved here apply to the general theme, not to your own display.')) ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('del001_theme/personal/index')) ?>"><?= $escaper->escapeHtml(__('My Theme')) ?></a>
+        </div>
+    <?php endif; ?>
     <?php if ($block->isInlineStudio()): ?>
         <div id="del001-studio-boot" data-phase="loading" hidden role="status" aria-live="polite">
             <div class="del001-studio-boot-emblem" aria-hidden="true">
