@@ -16,6 +16,8 @@ Magento 2 administration theme manager with a unified palette engine, independen
 
 ## Compatibility
 
+Version 3.0.0 is in development and **not yet qualified for release**. Pre-review checks are listed in the [qualification report](docs/qualification.md); the maintainer's acceptance, including Magento 2.4.9, is still required. The results below are from 2.0.1.
+
 Version 2.0.2 adds the Native Extended environment-accent family and fixes administration multiselect selection styling. The supported Magento/PHP combinations and package requirements are unchanged. The native qualification results below are from 2.0.1; they are not a new full matrix run for 2.0.2.
 
 Version 2.0.1 has passed native qualification on the following Magento Open Source and PHP combinations. Magento 2.4.5 remains on the 1.x series (use 1.0.8).
@@ -53,6 +55,17 @@ bin/magento cache:clean
 ```
 
 Version 2.x requires the independent [Del001 Core](https://github.com/nmarcy-del/m2-modules-core) package (`del001/magento2-core:^1.0`). Composer resolves and installs Core automatically when a compatible version is available in the configured repositories; no separate `composer require` is needed. The enable command above enables both modules in dependency order. GD and Fileinfo must be enabled in PHP. For development candidates, use explicitly configured local path or pinned VCS repositories rather than relaxing production stability constraints. For Magento 2.4.5, stay on Color Swap 1.0.8 (`composer require del001/admin-ui-color-swap:1.0.8`). For local development, both `Del001_Core` and `Del001_AdminUiColorSwap` can also be placed in their respective `app/code/Del001` directories. Do not keep both an `app/code` copy and a Composer-installed copy: Magento must register the module only once. When migrating an existing manual installation, back up and remove its `app/code` copy before installing through Composer.
+
+### Downgrade and removal
+
+Back up the database first. Version 3.0.0 stores personal choices in `admin_user.del001_theme_preset`.
+
+| Action, followed by `setup:upgrade` | Personal choices | General theme configuration |
+| --- | --- | --- |
+| Return to 2.0.2 code | Kept in the unused column, active again when 3.x returns | Kept |
+| `module:disable Del001_AdminUiColorSwap` | **Deleted with the column**, not restored when re-enabled | Kept |
+
+The permission rows of `Del001_AdminUiColorSwap::personal_theme` remain in `authorization_rule` in both cases and have no effect without 3.x.
 
 ## Configuration
 

@@ -5,12 +5,13 @@
 ### Added
 
 - Personal themes: under **Del001 > My Theme**, each administrator can pick one of the existing palettes or follow the general theme (default). A personal palette replaces the general palette and its color overrides for that account only; sign-in page and logos stay global.
-- New ACL resource **Del001 menu > Personal theme** (`Del001_AdminUiColorSwap::personal_theme`). Full-access roles have it; grant it to restricted roles as needed. Without it, the general theme applies.
+- New ACL resource **Del001 menu > Personal theme** (`Del001_AdminUiColorSwap::personal_theme`). Full-access roles have it; grant it to restricted roles as needed. Without it, the general theme applies. On upgrade, a data patch stores an explicit refusal for existing restricted roles: before Magento 2.4.8 they could otherwise inherit access from the Del001 menu.
 - Theme Studio reminds administrators using a personal theme that they are editing the general one.
 
 ### Changed
 
-- `setup:upgrade` adds a nullable `del001_theme_preset` column to `admin_user`. New dependency on `magento/module-user`.
+- `setup:upgrade` adds a nullable `del001_theme_preset` column to `admin_user`. New dependency on `magento/module-user`. Existing configuration, accounts and permissions are not modified.
+- Disabling the module and then running `setup:upgrade` removes that column and every personal choice. See **Downgrade and removal** in the README.
 
 ### Fixed
 

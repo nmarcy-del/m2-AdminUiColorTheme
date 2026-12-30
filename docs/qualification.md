@@ -1,5 +1,22 @@
 # Admin UI Color Swap - qualification report
 
+## Version 3.0.0 - pre-review checks, not a release qualification
+
+Run on 2026-12-30 by the development agent on disposable copies of the four labs. Independent review and the maintainer's acceptance are still pending, so 3.0.0 compatibility, Magento 2.4.9 included, is not yet established.
+
+| Magento Open Source | PHP | 2.0.2 to 3.0.0 upgrade, run twice | PHPUnit | DI and static content | Authenticated browser scenario |
+| --- | --- | --- | --- | --- | --- |
+| 2.4.6 | 8.2.35 | Pass | 25 tests, 5,909 assertions | Pass | 25/25 |
+| 2.4.7 | 8.3.36 | Pass | 25 tests, 5,909 assertions | Pass | 25/25 |
+| 2.4.8 | 8.4.27 | Pass | 25 tests, 5,909 assertions | Pass | 25/25 |
+| 2.4.9 | 8.5.12 | Pass | 25 tests, 5,909 assertions | Pass | 25/25 |
+| 2.4.6 | 8.1 | Not run | Not run | Not run | Not run |
+
+- **Real Magento:** the upgrade kept configuration, accounts and existing permission rows identical; the second run changed nothing. The browser scenario used two full-access and two restricted accounts: general theme by default, isolation between accounts, forged user identifiers, invalid palettes, missing or wrong form key, GET on the save route, sign-out and sign-in, return to the general theme, menu and server-side ACL, and six consecutive Theme Studio starts. Removing the permission and editing the account through the native user form were checked separately on each version.
+- **Simulated:** the browser fixtures under `Test/Browser` (11 scenarios, all passing) use synthetic markup, not Magento.
+- **Lab conditions:** admin 2FA and URL secret keys were disabled, 2.0.2 and 3.0.0 were copied into place rather than installed by Composer, and Magento ran in default mode with each lab's own CSP settings, which were not checked. One earlier browser run on Magento 2.4.8 used 2FA and secret keys.
+- **Not run:** 2.4.6 with PHP 8.1, Composer installation, production mode, multi-language content, upgrade from 1.x to 3.0.0, and full visual acceptance.
+
 ## Version 2.0.1 - final native qualification
 
 The final 2.0.1 candidate was qualified and visually accepted on 2026-12-11. It includes corrections to administration component styling and configurable maximum width and height for the sidebar logo.
