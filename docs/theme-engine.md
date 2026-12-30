@@ -220,6 +220,26 @@ cache restoration release the overlay without claiming a successful write.
 The Magento success/error messages remain authoritative. Verify these hooks
 with real Magento, including canceled submissions, minification and CSP.
 
+### Braintree script left out of the Studio section
+
+`PayPal_Braintree::js/system.js`, bundled with Magento, is added by the
+Braintree module to every configuration section. It calls `Array.each`, a
+Prototype method, without declaring Prototype as a dependency. When it runs
+before Prototype is loaded, the exception aborts RequireJS and no component of
+the page starts, Theme Studio included. This is a load-order race, which is why
+reloading the page often hid it.
+
+`Plugin/Adminhtml/StudioMenu.php` removes this asset only when the section is
+`ui_theme`: that section has no payment field, so the script has no use there.
+The Braintree settings and all other sections keep it.
+
+Reassess the workaround when Magento or Braintree is updated. It can go when,
+on every supported version, the script is no longer added to all sections, or
+it declares Prototype (`prototype`) as a dependency or stops using it. To check,
+disable the removal and open the Studio repeatedly with a cold browser cache:
+no `each is not a function` error may appear. If the asset is renamed, the
+removal silently stops working and the same error returns.
+
 The footer credit is rendered after the backend copyright block when a
 non-Native resolved palette or an active legacy custom theme is present.
 Native (including independent overrides), disabled/invalid legacy selection,
