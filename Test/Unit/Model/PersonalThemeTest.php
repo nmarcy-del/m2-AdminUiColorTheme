@@ -50,6 +50,23 @@ class PersonalThemeTest extends TestCase
         }
     }
 
+    public function testNothingIsWrittenWithoutThePermissionOrASignedInUser(): void
+    {
+        $unsaved = $this->user('dark')->unsetData('user_id');
+        foreach ([[$this->user('dark'), false], [null, true], [$unsaved, true]] as [$user, $allowed]) {
+            foreach (['nord-green', null] as $preset) {
+                $updates = [];
+                try {
+                    $this->theme($user, $allowed, $updates)->save($preset);
+                    self::fail('An unauthorized write was accepted');
+                } catch (LocalizedException $e) {
+                    self::assertSame([], $updates);
+                    self::assertSame($user ? 'dark' : null, $user?->getData('del001_theme_preset'));
+                }
+            }
+        }
+    }
+
     private function user(?string $preset): User
     {
         $user = (new ReflectionClass(User::class))->newInstanceWithoutConstructor();
