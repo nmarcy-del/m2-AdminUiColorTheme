@@ -7,6 +7,7 @@ namespace Del001\AdminUiColorSwap\Block\Adminhtml;
 use Del001\AdminUiColorSwap\Helper\Data;
 use Del001\AdminUiColorSwap\Model\AdminLogoSize;
 use Del001\AdminUiColorSwap\Model\LoginTitle;
+use Del001\AdminUiColorSwap\Model\PersonalTheme;
 use Del001\AdminUiColorSwap\Model\Theme\Catalog;
 use Del001\AdminUiColorSwap\Model\Theme\Resolver;
 use Del001\AdminUiColorSwap\Model\Theme\Stylesheet;
@@ -14,6 +15,11 @@ use Magento\Framework\View\Element\Template;
 
 class Branding extends Template
 {
+    public function __construct(Template\Context $context, private PersonalTheme $personalTheme, array $data = [])
+    {
+        parent::__construct($context, $data);
+    }
+
     public function getLoginTitle(): string
     {
         if (!$this->getData('del001_show_login_title')) {
@@ -25,6 +31,11 @@ class Branding extends Template
 
     private function resolveTheme(): array
     {
+        $personal = $this->personalTheme->get();
+        if ($personal !== null) {
+            // General color overrides belong to the general palette, not to this one.
+            return (new Resolver())->resolve([Catalog::PRESET_PATH => $personal]);
+        }
         $config = [];
         foreach (Catalog::configurationPaths() as $path) {
             $config[$path] = $this->_scopeConfig->getValue($path);

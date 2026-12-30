@@ -1,0 +1,36 @@
+<?php
+/** @var \Del001\AdminUiColorSwap\Block\Adminhtml\PersonalTheme $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$current = $block->getCurrent();
+$modes = ['light' => __('Light themes'), 'dark' => __('Dark themes')];
+?>
+<form class="del001-personal-theme" method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/save')) ?>">
+    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+    <p><?= $escaper->escapeHtml(__('Your choice applies only to your account. The sign-in page and logos stay common to everyone.')) ?></p>
+    <label class="del001-personal-choice">
+        <input type="radio" name="preset" value=""<?= $current === '' ? ' checked' : '' ?>/>
+        <span><?= $escaper->escapeHtml(__('Follow the general theme')) ?></span>
+    </label>
+    <?php foreach ($block->getPalettes() as $mode => $families): ?>
+        <h2><?= $escaper->escapeHtml($modes[$mode]) ?></h2>
+        <div class="del001-personal-families">
+            <?php foreach ($families as $family => $presets): ?>
+                <fieldset>
+                    <legend><?= $escaper->escapeHtml($family) ?></legend>
+                    <?php foreach ($presets as $preset => $accent): ?>
+                        <label class="del001-personal-choice">
+                            <input type="radio" name="preset" value="<?= $escaper->escapeHtmlAttr($preset) ?>"<?= $current === $preset ? ' checked' : '' ?>/>
+                            <svg width="72" height="20" aria-hidden="true">
+                                <?php foreach ($block->getSwatch($preset) as $i => $color): ?>
+                                    <rect x="<?= (int) $i * 18 ?>" width="18" height="20" fill="<?= $escaper->escapeHtmlAttr($color) ?>"/>
+                                <?php endforeach; ?>
+                            </svg>
+                            <span><?= $escaper->escapeHtml(__($accent)) ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </fieldset>
+            <?php endforeach; ?>
+        </div>
+    <?php endforeach; ?>
+    <button type="submit" class="action-primary"><span><?= $escaper->escapeHtml(__('Save my theme')) ?></span></button>
+</form>

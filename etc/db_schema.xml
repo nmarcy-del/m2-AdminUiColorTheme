@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="admin_user" resource="default">
+        <column xsi:type="varchar" name="del001_theme_preset" nullable="true" length="64"
+                comment="Personal admin theme palette, NULL follows the general theme"/>
+    </table>
+</schema>

@@ -64,3 +64,6 @@ html.del001-studio-boot-enabled #del001-studio-boot[data-ink="dark"] { color: #0
 @media (prefers-reduced-motion: reduce) {
     .del001-studio-boot-emblem::after, #del001-studio-inline:not([hidden]) { animation: none; }
 }
+
+/* Magento notices stay light in every palette: do not use the palette link color there. */
+body .page-wrapper .del001-personal-notice a:is(:link, :visited, :hover) { color: inherit !important; text-decoration: underline; }

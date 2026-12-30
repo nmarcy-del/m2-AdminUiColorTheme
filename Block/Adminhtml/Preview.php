@@ -8,6 +8,7 @@ use Del001\AdminUiColorSwap\Helper\Data;
 use Del001\AdminUiColorSwap\Model\AdminLogoSize;
 use Del001\AdminUiColorSwap\Model\LoginTitle;
 use Del001\AdminUiColorSwap\Model\Logo;
+use Del001\AdminUiColorSwap\Model\PersonalTheme;
 use Del001\AdminUiColorSwap\Model\Theme\Catalog;
 use Del001\AdminUiColorSwap\Model\Theme\PreviewConfig;
 use Magento\Framework\App\Filesystem\DirectoryList;
@@ -25,6 +26,7 @@ class Preview extends Template
         private AuthorizationInterface $authorization,
         private Filesystem $filesystem,
         private StoreManagerInterface $stores,
+        private PersonalTheme $personalTheme,
         array $data = []
     ) {
         parent::__construct($context, $data);
@@ -41,6 +43,11 @@ class Preview extends Template
     public function isInlineStudio(): bool
     {
         return $this->canRender() && $this->getRequest()->getParam('del001_classic', '') !== '1';
+    }
+
+    public function hasPersonalTheme(): bool
+    {
+        return $this->personalTheme->get() !== null;
     }
 
     public function getPreviewConfig(): array

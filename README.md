@@ -11,6 +11,7 @@ Magento 2 administration theme manager with a unified palette engine, independen
 - Theme Studio with live and full-screen previews, searchable settings, undo/redo and portable JSON import/export.
 - Independent administration and sign-in branding, including custom logos, configurable sidebar logo dimensions and sign-in title alignment.
 - Themed navigation, forms, grids, dialogs and sales components, with a native Magento mode and a Classic settings fallback.
+- Personal themes: each authorized administrator can choose a palette, or follow the general theme.
 - Native Magento configuration saving and preservation of existing V1 settings during upgrade.
 
 ## Compatibility
@@ -58,6 +59,10 @@ Version 2.x requires the independent [Del001 Core](https://github.com/nmarcy-del
 In **Theme Studio → Palettes → Light themes → Native Extended**, select Red, Green, Blue or Orange. Only the sidebar, active navigation, flyout menu and primary buttons inherit accent colors; forms, grids, dialogs, other surfaces, login colors and native logos retain Magento defaults unless explicitly overridden. Use **Navigation** and **Controls** for custom colors. Existing explicit overrides are preserved when switching palettes; clear the overrides you no longer want to use (or use **Clear all color overrides** to start from the preset). Native Magento and existing full palettes remain separate choices.
 
 Open **Del001 > Theme Studio**, or go to **Stores > Configuration > Del001 > AdminTheme**, at the default configuration scope. Admin theme settings are global, not per website or store view.
+
+### Personal themes
+
+Administrators with the **Del001 menu > Personal theme** permission can choose a palette for their own account in **Del001 > My Theme**. "Follow the general theme" is the default. A personal palette ignores the general color overrides; the sign-in page and logos remain common to everyone. If the same account is signed in elsewhere, those sessions pick up the change at their next sign-in.
 
 ### Theme Studio (React)
 
@@ -137,7 +142,7 @@ Retain the updated built bundle and lockfile in the package. Re-run the JavaScri
 Version 3.0 could evolve Theme Studio into a more complete Magento administration theme manager. Potential improvements include:
 
 - Saved theme profiles with creation, duplication and switching.
-- Per-administrator appearance preferences.
+- Per-administrator color overrides (personal palettes are already available).
 - More granular component customization.
 - Administration menu and icon customization.
 - Typography, spacing and compact layouts.
