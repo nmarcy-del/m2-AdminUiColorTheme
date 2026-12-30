@@ -1,7 +1,7 @@
 /* Early, non-AMD boot guard. Only pages with the server-rendered marker can be masked. */
 (function () {
     'use strict';
-    var html = document.documentElement, timer, phase = 'loading';
+    var html = document.documentElement, timer, phase = 'loading', touched = false;
     if (window.del001StudioBoot || document.getElementById('del001-preview-host')) { return; }
     function marker() { return document.getElementById('del001-studio-boot'); }
     function updateInk() {
@@ -34,12 +34,20 @@
         if (next === 'loading' || next === 'saving') { updateInk(); }
     }
     function expire() {
-        set('failed');
+        // Slow is not broken: cold static files can take longer than this. Reveal the native form,
+        // and let a late Studio take over unless the administrator has started using that form.
+        set('late');
+        ['pointerdown', 'keydown'].forEach(function (type) {
+            document.addEventListener(type, function (event) {
+                if (event.target.closest('#config-edit-form')) { touched = true; }
+            }, true);
+        });
         document.dispatchEvent(new Event('del001:studio-timeout'));
     }
     window.del001StudioBoot = {
-        expired: function () { return phase === 'failed'; },
-        finish: function () { if (phase === 'loading') { set('idle'); } },
+        late: function () { return phase === 'late'; },
+        touched: function () { return touched; },
+        finish: function () { if (phase === 'loading' || phase === 'late') { set('idle'); } },
         fail: function () { set('failed'); },
         saving: function () {
             if (!marker() || phase === 'failed') { return; }

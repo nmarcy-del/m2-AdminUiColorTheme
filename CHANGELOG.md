@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.0] - Unreleased
+
+### Fixed
+
+- Theme Studio intermittently failing to start until the page was reloaded. The bundled Braintree script `PayPal_Braintree::js/system.js`, added to every configuration section, uses Prototype without waiting for it; when it ran first, RequireJS stopped and no component of the page started. It is now left out of the Theme Studio section, where it has no use. Other configuration sections are unchanged.
+- Theme Studio also no longer gives up on a slow first load (static files not generated yet, cold caches). After 12 seconds the Classic form is revealed as before, but a Studio that finishes loading later now takes over, unless the form is already in use; "Return to Theme Studio" is offered in that case. Genuine loading failures still keep Classic settings.
+
 ## [2.0.2]
 
 ### Added

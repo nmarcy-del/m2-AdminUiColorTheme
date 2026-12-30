@@ -34,15 +34,23 @@ test('early loader corrects dark text and releases on React readiness',()=>{
     assert.equal(f.marker.dataset.phase,'idle');
     assert.equal(f.classes.size,0);
     f.advance(12000);
-    assert.equal(f.boot.expired(),false);
+    assert.equal(f.boot.late(),false);
 });
 
-test('boot watchdog fails open and cannot be reactivated by late readiness',()=>{
+test('boot watchdog reveals the form, then accepts a late Studio',()=>{
     const f=fixture();let timedOut=false;
     f.events['del001:studio-timeout']=()=>{timedOut=true;};
     f.advance(12000);
-    assert.equal(timedOut,true);assert.equal(f.boot.expired(),true);
-    assert.equal(f.marker.dataset.phase,'failed');assert.equal(f.classes.size,0);
+    assert.equal(timedOut,true);assert.equal(f.boot.late(),true);assert.equal(f.classes.size,0);
+    f.events.pointerdown({target:{closest:()=>null}});assert.equal(f.boot.touched(),false);
+    f.events.keydown({target:{closest:()=>({})}});assert.equal(f.boot.touched(),true);
+    f.boot.finish();
+    assert.equal(f.marker.dataset.phase,'idle');assert.equal(f.classes.size,0);
+    f.boot.saving();assert.equal(f.marker.dataset.phase,'saving');
+});
+
+test('a real failure stays failed',()=>{
+    const f=fixture();f.boot.fail();
     f.boot.finish();f.boot.saving();
     assert.equal(f.marker.dataset.phase,'failed');assert.equal(f.classes.size,0);
 });

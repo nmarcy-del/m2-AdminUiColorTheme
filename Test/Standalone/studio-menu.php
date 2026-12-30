@@ -15,7 +15,11 @@ namespace Magento\Backend\Block {
 namespace Magento\Backend\Model\View\Result {
     class Page {
         public function __construct(public ?\Magento\Backend\Block\Menu $menu) {}
+        public array $removed = [];
         public function getLayout() { return $this; }
+        public function getConfig() { return $this; }
+        public function getAssetCollection() { return $this; }
+        public function remove($asset) { $this->removed[] = $asset; }
         public function getBlock($name) { return $name === 'menu' ? $this->menu : null; }
     }
 }
@@ -62,6 +66,10 @@ namespace {
         if ($plugin->afterExecute(new Edit($params), $result) !== $result
             || $menu->active !== ($active ? 'Del001_AdminUiColorSwap::studio' : null)) {
             throw new RuntimeException('FAIL: ' . $label);
+        }
+        $removed = $page && ($params['section'] ?? '') === 'ui_theme' ? ['PayPal_Braintree::js/system.js'] : [];
+        if ($page && $result->removed !== $removed) {
+            throw new RuntimeException('FAIL: conflicting script, ' . $label);
         }
         echo 'PASS: ', $label, "\n";
     }

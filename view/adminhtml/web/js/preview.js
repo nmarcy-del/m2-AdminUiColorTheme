@@ -138,7 +138,7 @@ define(['jquery', 'mage/translate', './preview-state', 'require'], function ($, 
         if (document.getElementById('del001-preview-host')) { return; }
         if (!form || !document.body.attachShadow) { if (boot) { boot.fail(); } return; }
         if (boot && config.inlineStudio) {
-            document.addEventListener('del001:studio-timeout', failInline, {once: true});
+            document.addEventListener('del001:studio-timeout', noticeLate, {once: true});
         }
         // The samples live in a shadow tree: no styling, forms or credentials from the actual admin.
         host = node('div', '', undefined, document.body);
@@ -422,23 +422,32 @@ define(['jquery', 'mage/translate', './preview-state', 'require'], function ($, 
             if (boot) { boot.finish(); }
         }
 
+        function noticeLate() {
+            if (!inlineNotice || inlineAborted) { return; }
+            inlineNotice.textContent = $t('Theme Studio is still loading. Classic settings are available meanwhile.');
+            inlineNotice.hidden = false;
+        }
+
         function failInline() {
             inlineAborted = true;
             inlineReady = false;
             if (boot) { boot.fail(); }
             showNative();
-            if (inlineNotice) { inlineNotice.hidden = false; }
+            if (inlineNotice) {
+                inlineNotice.textContent = $t('Theme Studio could not load. Classic settings remain available.');
+                inlineNotice.hidden = false;
+            }
         }
 
         function startInline() {
             // Keep Magento fully usable if the bundle, stylesheet or React rendering fails.
             nativeSave = document.getElementById('save');
             if (!config.inlineStudio || !form.parentNode) { return; }
-            inlineNotice = node('p', 'del001-studio-notice', $t('Theme Studio could not load. Classic settings remain available.'));
+            inlineNotice = node('p', 'del001-studio-notice');
             inlineNotice.setAttribute('role', 'status');
             inlineNotice.hidden = true;
             form.before(inlineNotice);
-            if (inlineAborted || (boot && boot.expired())) { failInline(); return; }
+            if (boot && boot.late()) { noticeLate(); }
             // Never conceal the native form if the expected configuration contract is incomplete.
             if (!nativeSave || typeof load !== 'function' || !adminLogoLimits.width || !adminLogoLimits.height ||
                 !studioPaths().every(nativeField)) {
@@ -471,16 +480,19 @@ define(['jquery', 'mage/translate', './preview-state', 'require'], function ($, 
             css.rel = 'stylesheet';
             css.addEventListener('error', failInline, {once: true});
             css.addEventListener('load', function () {
-                if (inlineAborted || (boot && boot.expired())) { failInline(); return; }
+                if (inlineAborted) { return; }
                 inlineMount = node('div', 'studio-inline-mount', undefined, inlineRoot);
                 load(['Del001_AdminUiColorSwap/js/studio'], function (module) {
-                    if (inlineAborted || (boot && boot.expired())) { failInline(); return; }
+                    if (inlineAborted) { return; }
                     if (!module || typeof module.mount !== 'function' || typeof module.unmount !== 'function') { failInline(); return; }
                     try {
                         module.mount(inlineMount, Object.assign(bridge(), {
                             inline: true, ready: function () {
-                                if (inlineAborted || (boot && boot.expired())) { failInline(); return; }
-                                inlineReady = true; showInline();
+                                if (inlineAborted) { return; }
+                                inlineReady = true;
+                                // Never pull the native form away from someone already editing it.
+                                if (boot && boot.touched()) { inlineNotice.hidden = true; showNative(); return; }
+                                showInline();
                             },
                             failed: failInline,
                             native: function () { showNative(); nativeSave.focus(); },

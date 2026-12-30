@@ -205,7 +205,8 @@ inline marker (authorized default-scope Theme Studio, not Classic). The
 original form is masked visually until the React mount reports readiness; the
 normal display transition is 240 ms and respects reduced motion. A failed or
 missing asset, a 12-second startup watchdog or unavailable JavaScript leaves
-the native form usable. A timed-out React load cannot take over the page later.
+the native form usable. After a timeout, a late Studio takes over only if the
+native form has not been used; otherwise it offers Return to Theme Studio.
 The branded overlay observes native `formdata` during a Studio-initiated save;
 it does not submit, serialize or rewrite the form itself. Native validation
 refusals show Classic settings. A 20-second save watchdog and back/forward
