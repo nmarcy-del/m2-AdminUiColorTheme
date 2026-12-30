@@ -126,6 +126,7 @@ php Test/Standalone/branding-defaults.php
 php Test/Standalone/logo-upload-security.php
 php Test/Standalone/studio-menu.php
 php Test/Standalone/admin-component-coverage.php
+php Test/Standalone/translations.php
 node --test Test/Js/*.test.cjs
 node --experimental-strip-types --test Test/Js/studio-draft.test.mjs
 ```

@@ -16,7 +16,7 @@ $modes = ['light' => __('Light themes'), 'dark' => __('Dark themes')];
         <div class="del001-personal-families">
             <?php foreach ($families as $family => $presets): ?>
                 <fieldset>
-                    <legend><?= $escaper->escapeHtml($family) ?></legend>
+                    <legend><?= $escaper->escapeHtml(__($family)) ?></legend>
                     <?php foreach ($presets as $preset => $accent): ?>
                         <label class="del001-personal-choice">
                             <input type="radio" name="preset" value="<?= $escaper->escapeHtmlAttr($preset) ?>"<?= $current === $preset ? ' checked' : '' ?>/>

@@ -25,7 +25,7 @@
                     <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Preset</backend_model>
                 </field>
             </group>
-            <group id="admin_branding" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+            <group id="admin_branding" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
                 <label>General appearance - branding</label>
                 <comment>Page background and admin logo. Use Preview to inspect unsaved changes.</comment>
                 <field id="background" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
@@ -54,7 +54,7 @@
                     <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\AdminLogoSize</backend_model>
                 </field>
             </group>
-            <group id="appearance" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+            <group id="appearance" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
                 <label>General appearance - surfaces</label>
                 <comment>Surface and content colors. Empty color fields inherit the selected palette or native Magento styling.</comment>
                 <field id="surface_background" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
@@ -268,7 +268,7 @@
                     <backend_model>Del001\AdminUiColorSwap\Model\Config\Backend\Color</backend_model>
                 </field>
             </group>
-            <group id="login_branding" translate="label" type="text" sortOrder="80" showInDefault="1" showInWebsite="0" showInStore="0">
+            <group id="login_branding" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="0" showInStore="0">
                 <label>Sign-in page</label>
                 <comment>Colors inherit the selected palette unless explicitly overridden. Hover or focus Preview, click to pin, or open Full preview without signing out.</comment>
                 <field id="title" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
